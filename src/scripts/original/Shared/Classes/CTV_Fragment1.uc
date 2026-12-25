@@ -1,0 +1,76 @@
+//=============================================================================
+// CTV_Fragment1.
+//=============================================================================
+class CTV_Fragment1 expands Fragment;
+
+#exec MESH IMPORT MESH=vfrag1 ANIVFILE=MODELS\frag1_a.3D DATAFILE=MODELS\frag1_d.3D X=0 Y=0 Z=0
+#exec MESH ORIGIN MESH=vfrag1 X=0 Y=0 Z=0 YAW=64 ROLL=64
+#exec MESH SEQUENCE MESH=vfrag1 SEQ=All  STARTFRAME=0  NUMFRAMES=1
+#exec MESH SEQUENCE MESH=vfrag1 SEQ=Still  STARTFRAME=0   NUMFRAMES=1
+#exec MESHMAP SCALE MESHMAP=vfrag1 X=0.05 Y=0.05 Z=0.1
+#exec MESHMAP SETTEXTURE MESHMAP=vfrag1 NUM=0 TEXTURE=DefaultTexture
+
+#exec MESH IMPORT MESH=vfrag2 ANIVFILE=MODELS\frag2_a.3D DATAFILE=MODELS\frag2_d.3D X=0 Y=0 Z=0
+#exec MESH ORIGIN MESH=vfrag2 X=0 Y=0 Z=0 YAW=64 ROLL=64
+#exec MESH SEQUENCE MESH=vfrag2 SEQ=All  STARTFRAME=0  NUMFRAMES=1
+#exec MESH SEQUENCE MESH=vfrag2 SEQ=Still  STARTFRAME=0   NUMFRAMES=1
+#exec MESHMAP SCALE MESHMAP=vfrag2 X=0.05 Y=0.05 Z=0.1
+#exec MESHMAP SETTEXTURE MESHMAP=vfrag2 NUM=0 TEXTURE=DefaultTexture
+
+#exec MESH IMPORT MESH=vfrag3 ANIVFILE=MODELS\frag3_a.3D DATAFILE=MODELS\frag3_d.3D X=0 Y=0 Z=0
+#exec MESH ORIGIN MESH=vfrag3 X=0 Y=0 Z=0 YAW=64 ROLL=64
+#exec MESH SEQUENCE MESH=vfrag3 SEQ=All  STARTFRAME=0  NUMFRAMES=1
+#exec MESH SEQUENCE MESH=vfrag3 SEQ=Still  STARTFRAME=0   NUMFRAMES=1
+#exec MESHMAP SCALE MESHMAP=vfrag3 X=0.05 Y=0.05 Z=0.1
+#exec MESHMAP SETTEXTURE MESHMAP=vfrag3 NUM=0 TEXTURE=DefaultTexture
+
+#exec MESH IMPORT MESH=vfrag4 ANIVFILE=MODELS\frag4_a.3D DATAFILE=MODELS\frag4_d.3D X=0 Y=0 Z=0
+#exec MESH ORIGIN MESH=vfrag4 X=0 Y=0 Z=0 YAW=64 ROLL=64
+#exec MESH SEQUENCE MESH=vfrag4 SEQ=All  STARTFRAME=0  NUMFRAMES=1
+#exec MESH SEQUENCE MESH=vfrag4 SEQ=Still  STARTFRAME=0   NUMFRAMES=1
+#exec MESHMAP SCALE MESHMAP=vfrag4 X=0.05 Y=0.05 Z=0.1
+#exec MESHMAP SETTEXTURE MESHMAP=vfrag4 NUM=0 TEXTURE=DefaultTexture
+
+#exec MESH IMPORT MESH=vfrag5 ANIVFILE=MODELS\frag5_a.3D DATAFILE=MODELS\frag5_d.3D X=0 Y=0 Z=0
+#exec MESH ORIGIN MESH=vfrag5 X=0 Y=0 Z=0 YAW=64 ROLL=64
+#exec MESH SEQUENCE MESH=vfrag5 SEQ=All  STARTFRAME=0  NUMFRAMES=1
+#exec MESH SEQUENCE MESH=vfrag5 SEQ=Still  STARTFRAME=0   NUMFRAMES=1
+#exec MESHMAP SCALE MESHMAP=vfrag5 X=0.05 Y=0.05 Z=0.1
+#exec MESHMAP SETTEXTURE MESHMAP=vfrag5 NUM=0 TEXTURE=DefaultTexture
+
+#exec MESH IMPORT MESH=vfrag6 ANIVFILE=MODELS\frag6_a.3D DATAFILE=MODELS\frag6_d.3D X=0 Y=0 Z=0
+#exec MESH ORIGIN MESH=vfrag6 X=0 Y=0 Z=0 YAW=64 ROLL=64
+#exec MESH SEQUENCE MESH=vfrag6 SEQ=All  STARTFRAME=0  NUMFRAMES=1
+#exec MESH SEQUENCE MESH=vfrag6 SEQ=Still  STARTFRAME=0   NUMFRAMES=1
+#exec MESHMAP SCALE MESHMAP=vfrag6 X=0.05 Y=0.05 Z=0.1
+#exec MESHMAP SETTEXTURE MESHMAP=vfrag6 NUM=0 TEXTURE=DefaultTexture
+
+#exec MESH IMPORT MESH=vfrag7 ANIVFILE=MODELS\frag7_a.3D DATAFILE=MODELS\frag7_d.3D X=0 Y=0 Z=0
+#exec MESH ORIGIN MESH=vfrag7 X=0 Y=0 Z=0 YAW=64 ROLL=64
+#exec MESH SEQUENCE MESH=vfrag7 SEQ=All  STARTFRAME=0  NUMFRAMES=1
+#exec MESH SEQUENCE MESH=vfrag7 SEQ=Still  STARTFRAME=0   NUMFRAMES=1
+#exec MESHMAP SCALE MESHMAP=vfrag7 X=0.05 Y=0.05 Z=0.1
+#exec MESHMAP SETTEXTURE MESHMAP=vfrag7 NUM=0 TEXTURE=DefaultTexture
+
+// Already imported in CTV_Glassfragments
+//#exec AUDIO IMPORT FILE="Sounds\Tink1.WAV" NAME="GlassTink1"
+//#exec AUDIO IMPORT FILE="Sounds\Tink2.WAV" NAME="GlassTink2"
+
+#exec AUDIO IMPORT FILE="Sounds\Debris_01.wav"	NAME="Fragment_Debris01"
+#exec AUDIO IMPORT FILE="Sounds\Debris_02.wav"	NAME="Fragment_Debris02"
+#exec AUDIO IMPORT FILE="Sounds\Debris_03.wav"	NAME="Fragment_Debris03"
+
+var sound DebrisSound[3];
+
+simulated function CalcVelocity(vector Momentum, float ExplosionSize)
+{
+	ExplosionSize = VSize(Momentum);
+	Velocity = VRand()*(ExplosionSize+FRand()*100.0+100.0); 
+	Velocity.z += ExplosionSize/2;
+}
+
+function PlayImpactSound( float Speed )
+{
+	PlaySound(DebrisSound[Rand(ArrayCount(DebrisSound))], SLOT_None, 0.2+FRand()*0.1,, 1200, 0.85+FRand()*0.3);
+}
+

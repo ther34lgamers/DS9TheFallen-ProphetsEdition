@@ -1,0 +1,13 @@
+# Lets the logged-in user open the HID node of gamepads SDL drives through HIDAPI (needed for rumble, triggers and
+# gyro on pads the kernel exposes only as plain evdev joysticks, e.g. the 8BitDo Ultimate 2 Wireless over Bluetooth).
+# Install with scripts/install-udev-rules.sh (root), then reconnect the pad.
+
+# 8BitDo, USB (idVendor 2dc8) and the 2.4G dongle
+KERNEL=="hidraw*", ATTRS{idVendor}=="2dc8", MODE="0660", TAG+="uaccess"
+# 8BitDo over Bluetooth (the HID device sits under uhid: the vendor id is in the kernel name, e.g. 0005:2DC8:6012.0015)
+KERNEL=="hidraw*", KERNELS=="*:2DC8:*", MODE="0660", TAG+="uaccess"
+# Xbox-style / generic XInput pads over Bluetooth (Microsoft 045e) and Sony (054c) pads
+KERNEL=="hidraw*", KERNELS=="*:045E:*", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", KERNELS=="*:054C:*", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="045e", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="054c", MODE="0660", TAG+="uaccess"

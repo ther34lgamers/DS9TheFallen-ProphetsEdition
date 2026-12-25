@@ -1,0 +1,5 @@
+# DS9 The Fallen larger textures: what a picture shows, where that is not plain from its material class or hard to read at its size.
+# Context for choosing and tuning a texture's treatment (docs/TEXTURE_DETAIL.md) and for judging results: a redrawn picture has to
+# still be this. Told by the player or seen in the game; one line per texture:
+#   Package.Group.Name | what it depicts
+promenade.Quark.pdutyfree | a fancy backlit bar shelf (Quark's) laden with glass bottles in various orientations: standing, lying, in racks; a round glowing panel in the middle; dark ornate frame (the player, 2026-11-30; work id 02860, 256x256, class none)

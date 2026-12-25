@@ -1,0 +1,47 @@
+//=============================================================================
+// ZoneTrigger.
+//=============================================================================
+class ZoneTrigger extends Trigger;
+
+//
+// Called when something touches the trigger.
+//
+function Touch( actor Other )
+{
+	local ZoneInfo Z;
+	if( IsRelevant( Other ) )
+	{
+		// Broadcast the Trigger message to all matching actors.
+		if( Event != '' )
+			foreach AllActors( class 'ZoneInfo', Z )
+				if ( Z.ZoneTag == Event )
+					Z.Trigger( Other, Pawn(Other.Instigator) );	// ctv - mdm
+
+		if( Message != "" && Pawn( Other.Instigator ) != None )	// ctv - mdm
+			Pawn( Other.Instigator ).ClientMessage( Message );
+
+		if( bTriggerOnceOnly )
+			// Ignore future touches.
+			SetCollision(False);
+	}
+}
+
+//
+// When something untouches the trigger.
+//
+function UnTouch( actor Other )
+{
+	local ZoneInfo Z;
+	if( IsRelevant( Other ) )
+	{
+		// Untrigger all matching actors.
+		if( Event != '' )
+			foreach AllActors( class 'ZoneInfo', Z )
+				if ( Z.ZoneTag == Event )
+					Z.UnTrigger( Other, Pawn(Other.Instigator) );	// ctv - mdm
+	}
+}
+
+defaultproperties
+{
+}

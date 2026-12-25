@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DS9 The Fallen
+Comment=Star Trek: Deep Space Nine: The Fallen on the OldUnreal 469e engine (needs your own copy of the game)
+# %k is this file's own path: the launcher next to it is started, wherever the folder was extracted
+Exec=sh -c "exec \\"\\$(dirname \\"\\$1\\")/DS9TheFallen.sh\\"" sh %k
+Icon=applications-games
+Terminal=false
+Categories=Game;ActionGame;

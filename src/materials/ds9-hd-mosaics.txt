@@ -1,0 +1,29 @@
+# DS9 The Fallen larger textures: pictures cut into several textures (tools/gen_hd.py mosaic). One picture per line: rows of its
+# parts' names, the rows separated by " / ", "-" for an empty place. (Four names without "/": quarters in any order.)
+# Where a part touches another, its border for the upscaling model is the neighbour's texels, not its own other side, and the
+# border blend is left off along that axis: no seam lines where the parts meet (the planets behind the shuttle flybys of the
+# opening cutscenes showed dark lines: the player, 2026-11-30). Candidates: tools/hd_find_mosaics.py --sheet <out.png>; it also
+# finds look-alikes that are not one picture (two characters' mouths, two states of a display): each line here was looked at.
+
+# planets
+DS9jerrado.SkyBox.Baj_Planet_2 DS9jerrado.SkyBox.Baj_Planet_1 / DS9jerrado.SkyBox.Baj_Planet_3 DS9jerrado.SkyBox.Baj_Planet_4
+DS9jerrado.Jer_Planet_2 DS9jerrado.Jer_Planet_1 / DS9jerrado.Jer_Planet_3 DS9jerrado.Jer_Planet_4
+# Hassterral's sky, a panorama strip (found as far as its edges have something on them)
+ds9hassterral.SkyBox.HTSkyBoxBackB01 ds9hassterral.SkyBox.HTSkyBoxLeftA01 ds9hassterral.SkyBox.HTSkyBoxLeftB01 ds9hassterral.SkyBox.HTSkyBoxFrontA0 ds9hassterral.SkyBox.HTSkyBoxFrontB0 ds9hassterral.SkyBox.HTSkyBoxRightA0
+# a Bajoran ship's picture: nose over wing
+ds9bjshipnew.SkyBox.NoseTexture / ds9bjshipnew.SkyBox.WingTexture
+# doors, railings, props in two parts
+ds9hassterral.bigdoor.HTdoorbigbotd2 ds9hassterral.bigdoor.HTdoorbigctr2
+ds9prom.Railings.prailtop / ds9prom.Railings.prailbot
+ds9indus.Props.ioT52 / ds9indus.trim.iT55
+# walls and trims made to stand on each other
+ds9bjshipnew.trim.bjgreyT06 / ds9bjshipnew.trim.bjgreyT05
+ds9bjshipnew.Wall.bjsbgwal07 / ds9bjshipnew.generic.bjgenericr05
+ds9bjshipnew.Wall.bjsbgwal71 / ds9bjshipnew.Wall.bjsbgwal75
+# strips going on sideways
+DS9jerrado.LavaRock.JGROCKLAVA03 DS9jerrado.LavaRock.JGROCKLAVA02 DS9jerrado.LavaRock.JGROCKLAVA04
+ds9arduria.pipes.ardpipe02 ds9arduria.pipes.ardpipe02a
+ds9arduria.masked.ardWire02 ds9arduria.masked.ardWire03
+# Hassterral's ground: wall into snow into road; rock into snow
+ds9hassterral.exterior.Htm24aSN2 / ds9hassterral.snow.HTXsnoww / ds9hassterral.exterior.HTXroad2
+ds9hassterral.Rock.HTXR03S / ds9hassterral.snow.HTXsnowz

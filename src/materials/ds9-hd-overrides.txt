@@ -1,0 +1,26 @@
+# DS9 The Fallen larger textures: places where the original's own form is kept (tools/hd_post.py overrides, apply_overrides).
+# For small glyphs and labels, a few texels across, that an upscaling model redraws as another figure although every test at the
+# original's resolution passes. One line per rectangle, in the ORIGINAL texture's texels (x to the right, y down, from 0):
+#   Package.Group.Name  x0 y0 x1 y1  [share of the non-neural base there, default 1.0]  [crisp]
+# Read the numbers off  tools/scratch/hd_grid.py <work> <out.png> <name part>  (a grid every 16 texels; listed rectangles in red).
+ARD.Skins.Tex_ARD_Crate1_0              60 51 70 65      # the hook in the diamond (the model drew a plain "U")
+ARD.Skins.Tex_ARD_KetracelMachineMesh_0 11 55 19 66      # the same glyph, left plate
+ARD.Skins.Tex_ARD_KetracelMachineMesh_0 38 55 46 66      # and right plate
+ARD.Skins.Tex_ARD_KetracelMachineMesh_0 94 43 104 62     # the green symbols of the small display
+# A seventh word: "crisp" keeps the original's shapes too, with their outlines made firm (the base sharpened) instead of the plain base.
+promenade.Quark.pdutyfree               180 88 189 114 1.0 crisp   # the small grey marks left of the green bottle (the model drew letter-like marks)
+promenade.Quark.pdutyfree               199 88 205 114 1.0 crisp   # and right of it
+
+# "fit": the model's own drawing kept, shifted and sheared inside the rectangle by the little that makes it sit on the original best.
+promenade.Quark.pdutyfree               15 207 37 241 1.0 firm     # the red kettle, lower left (the model drew its sides slanting: it read as leaning to the right; "fit" found no shift or shear to undo)
+# Regularity, on the picture's own drawing (2026-11-30): "rows": each row of the rectangle one colour (bars and bands running straight
+# across come out level and even); "mirrorx": the mean of the drawing and its left/right mirror image (a thing symmetrical in the
+# original); "regular": a row of like things made all alike and evenly spaced (each the mean of itself and two neighbours each side,
+# the spacing measured on the faithful enlargement).
+ds9defiant.Misc.dfcorelight               8 0 120 64 1.0 rows      # the four light bars: level, even (the model drew them slanting and wavy)
+ds9defiant.Misc.dfcorelight               0 0 128 64 1.0 mirrorx   # and their ends alike left and right
+ds9indus.pwrconduit.UpperPanel            0 2 64 12 1.0 firm       # the row of round holes: round as in the original (the model drew them square)
+ds9indus.pwrconduit.UpperPanel            0 16 64 27 1.0 regular   # the grate's bars: all alike, straight, evenly spaced ("bars", identical rectangles, was tried: the player: it broke the bars)
+# "hedge": a level edge made straight: the rectangle brackets it; the even side gets each row's mean, the other side its far row carried to the edge.
+ds9indus.pwrconduit.UpperPanel            0 15.6 64 18 1.0 hedge     # the edge the bars hang from
+ds9indus.pwrconduit.UpperPanel            0 24 64 28 1.0 hedge     # and the edge they stand on

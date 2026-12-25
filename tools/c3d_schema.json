@@ -1,0 +1,559 @@
+{
+ "types": {
+  "C3DTEXTURE": [
+   [
+    "string"
+   ],
+   [
+    "string"
+   ],
+   [
+    "scalar",
+    4
+   ]
+  ],
+  "C3DMATERIAL": [
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "string"
+   ],
+   [
+    "scalar",
+    4
+   ]
+  ],
+  "C3DTRI": [
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ]
+  ],
+  "C3DTRIVERTEX": [
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ]
+  ],
+  "C3DVECT2": [
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ]
+  ],
+  "C3DANIMINFO": [
+   [
+    "string"
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "string"
+   ]
+  ],
+  "C3DVECT3": [
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ]
+  ],
+  "C3DBOX3": [
+   [
+    "struct",
+    "C3DVECT3"
+   ],
+   [
+    "struct",
+    "C3DVECT3"
+   ]
+  ],
+  "C3DMESHKEY": [
+   [
+    "scalar",
+    4
+   ],
+   [
+    "array",
+    "long"
+   ],
+   [
+    "array",
+    "C3DVECT3"
+   ],
+   [
+    "struct",
+    "C3DBOX3"
+   ]
+  ],
+  "C3DMESHANIM": [
+   [
+    "array",
+    "C3DMESHKEY"
+   ]
+  ],
+  "C3DUNCOMPMESHKEY": [
+   [
+    "scalar",
+    4
+   ],
+   [
+    "array",
+    "C3DVECT3"
+   ]
+  ],
+  "C3DSKINANIM": [
+   [
+    "scalar",
+    4
+   ],
+   [
+    "array",
+    "int"
+   ],
+   [
+    "array",
+    "C3DUNCOMPMESHKEY"
+   ]
+  ],
+  "C3DTRMATRIX": [
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ]
+  ],
+  "C3DPOSKEY": [
+   [
+    "scalar",
+    4
+   ],
+   [
+    "struct",
+    "C3DVECT3"
+   ]
+  ],
+  "C3DROTKEY": [
+   [
+    "scalar",
+    4
+   ],
+   [
+    "struct",
+    "C3DCOMPQUAT"
+   ]
+  ],
+  "C3DBONEANIM": [
+   [
+    "array",
+    "C3DPOSKEY"
+   ],
+   [
+    "array",
+    "C3DROTKEY"
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ]
+  ],
+  "C3DBONE": [
+   [
+    "string"
+   ],
+   [
+    "array",
+    "int"
+   ],
+   [
+    "array",
+    "C3DVECT3"
+   ],
+   [
+    "array",
+    "float"
+   ],
+   [
+    "array",
+    "int"
+   ],
+   [
+    "struct",
+    "C3DTRMATRIX"
+   ],
+   [
+    "struct",
+    "C3DTRMATRIX"
+   ],
+   [
+    "array",
+    "C3DBONEANIM"
+   ],
+   [
+    "array",
+    "C3DBONE"
+   ],
+   [
+    "struct",
+    "C3DCYLINDER"
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "array",
+    "int"
+   ],
+   [
+    "array",
+    "int"
+   ]
+  ],
+  "C3DZCYLINDER": [
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ]
+  ],
+  "C3DCYLINDER": [
+   [
+    "struct",
+    "C3DTRMATRIX"
+   ],
+   [
+    "struct",
+    "C3DZCYLINDER"
+   ]
+  ],
+  "C3DANIMGROUP": [
+   [
+    "string"
+   ]
+  ],
+  "C3DEVENT": [
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ]
+  ],
+  "C3DIKCHAIN": [
+   [
+    "string"
+   ],
+   [
+    "string"
+   ],
+   [
+    "string"
+   ],
+   [
+    "struct",
+    "C3DTRMATRIX"
+   ],
+   [
+    "array",
+    "C3DIKITER"
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ]
+  ],
+  "C3DATTACHPT": [
+   [
+    "string"
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "struct",
+    "C3DTRMATRIX"
+   ]
+  ],
+  "C3DALTMESH": [
+   [
+    "string"
+   ]
+  ],
+  "C3DATTACHPRE": [
+   [
+    "string"
+   ],
+   [
+    "struct",
+    "C3DTRMATRIX"
+   ]
+  ],
+  "C3DMESH": [
+   [
+    "string"
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "scalar",
+    4
+   ],
+   [
+    "array",
+    "C3DTEXTURE"
+   ],
+   [
+    "array",
+    "C3DMATERIAL"
+   ],
+   [
+    "array",
+    "C3DTRI"
+   ],
+   [
+    "array",
+    "C3DTRIVERTEX"
+   ],
+   [
+    "array",
+    "C3DVECT2"
+   ],
+   [
+    "array",
+    "C3DANIMINFO"
+   ],
+   [
+    "array",
+    "C3DMESHANIM"
+   ],
+   [
+    "array",
+    "C3DSKINANIM"
+   ],
+   [
+    "tarray",
+    "int"
+   ],
+   [
+    "struct",
+    "C3DBONE"
+   ],
+   [
+    "array",
+    "C3DANIMGROUP"
+   ],
+   [
+    "array?",
+    "C3DEVENT"
+   ],
+   [
+    "array",
+    "C3DIKCHAIN"
+   ],
+   [
+    "array",
+    "C3DATTACHPT"
+   ],
+   [
+    "array",
+    "C3DALTMESH"
+   ],
+   [
+    "array",
+    "C3DATTACHPRE"
+   ],
+   [
+    "scalar",
+    4
+   ]
+  ],
+  "C3DCOMPQUAT": [
+   [
+    "scalar",
+    6
+   ]
+  ],
+  "C3DIKITER": [
+   [
+    "string"
+   ],
+   [
+    "scalar",
+    4
+   ]
+  ]
+ },
+ "instances": {
+  "C3DTEXTURE": 767,
+  "C3DMATERIAL": 816,
+  "C3DTRI": 81121,
+  "C3DTRIVERTEX": 243363,
+  "C3DVECT2": 243123,
+  "C3DANIMINFO": 1486,
+  "C3DVECT3": 170349,
+  "C3DBOX3": 10100,
+  "C3DMESHKEY": 10100,
+  "C3DMESHANIM": 1097,
+  "C3DSKINANIM": 1097,
+  "C3DTRMATRIX": 11066,
+  "C3DBONEANIM": 35687,
+  "C3DZCYLINDER": 3516,
+  "C3DCYLINDER": 3516,
+  "C3DBONE": 3516,
+  "C3DANIMGROUP": 565,
+  "C3DMESH": 426,
+  "C3DPOSKEY": 71270,
+  "C3DCOMPQUAT": 284238,
+  "C3DROTKEY": 284238,
+  "C3DATTACHPT": 429,
+  "C3DUNCOMPMESHKEY": 623,
+  "C3DALTMESH": 97,
+  "C3DATTACHPRE": 81,
+  "C3DIKITER": 20,
+  "C3DIKCHAIN": 8
+ },
+ "meshes": 464
+}

@@ -1,0 +1,1 @@
+class UMenuPageControl extends UWindowPageControl;

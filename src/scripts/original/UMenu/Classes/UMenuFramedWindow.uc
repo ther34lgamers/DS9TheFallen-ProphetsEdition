@@ -1,0 +1,2 @@
+class UMenuFramedWindow extends UWindowFramedWindow;
+     

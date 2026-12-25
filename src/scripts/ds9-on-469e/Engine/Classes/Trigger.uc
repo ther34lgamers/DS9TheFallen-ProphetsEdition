@@ -1,0 +1,386 @@
+//=============================================================================
+// Trigger: senses things happening in its proximity and generates 
+// sends Trigger/UnTrigger to actors whose names match 'EventName'.
+//=============================================================================
+
+/********************************************************
+
+			Definition of the Messages
+
+	All the below messages should be defined in your .int file.
+	Set FileName and TextInfo for this Trigger.
+
+	All these messages will be shown to the hud report.
+
+	Message				- What message is played when the trigger is used and it works.
+	InactiveMessage		- when relevant pawn hits trigger but it is inactive.
+	TriggeredOnMessage	- when trigger is turned on
+	TriggeredOffMessage - when trigger is turned off
+
+*********************************************************/
+		
+class Trigger extends Triggers
+	native;
+
+#exec Texture Import File=Textures\Trigger.pcx Name=S_Trigger Mips=Off Flags=2
+
+//-----------------------------------------------------------------------------
+// Trigger variables.
+
+// Trigger type.
+
+// Human readable triggering message.
+
+// Only trigger once and then go dormant.
+
+// For triggers that are activated/deactivated by other triggers.
+
+
+
+// AI vars
+var() enum ETriggerType
+{
+	TT_PlayerProximity,
+	TT_PawnProximity,
+	TT_ClassProximity,
+	TT_AnyProximity,
+	TT_Shoot,
+	TT_Damage,
+} TriggerType;  // Trigger is activated by player proximity.
+var() localized string Message;
+var() bool bTriggerOnceOnly;
+var() bool bInitiallyActive;
+var() class<actor> ClassProximityType;
+var() float RepeatTriggerTime;  //if > 0, repeat trigger message at this interval is still touching other
+var() float ReTriggerDelay;  //minimum time before trigger can be triggered again
+var float TriggerTime;
+var() float DamageThreshold;  //minimum damage to trigger if TT_Shoot
+var actor TriggerActor;  // actor that triggers this trigger
+var actor TriggerActor2;
+var( TriggerMessage ) localized string InactiveMessage;  // CTV
+var( TriggerMessage ) localized string TriggeredOnMessage;  // CTV
+var( TriggerMessage ) localized string TriggeredOffMessage;  // CTV
+
+//=============================================================================
+// AI related functions
+
+// ctv - Michel
+function TriggerMessage( String theMess )
+{
+	if( Level.Player.myHud != None )
+		Level.Player.myHud.HudMessage( theMess );
+}
+
+function PostBeginPlay()
+{
+	if ( !bInitiallyActive )
+		FindTriggerActor();
+	if ( TriggerType == TT_Shoot )
+	{
+		bHidden = false;
+		bProjTarget = true;
+		DrawType = DT_None;
+	}
+
+	// ctv
+	if( TriggerType == TT_Damage )
+	{
+		bProjTarget = true;
+	}
+		
+	Super.PostBeginPlay();
+}
+
+function FindTriggerActor()
+{
+	local Actor A;
+
+	TriggerActor = None;
+	TriggerActor2 = None;
+	ForEach AllActors(class 'Actor', A)
+		if ( A.Event == Tag)
+		{
+			if ( Counter(A) != None )
+				return; //FIXME - handle counters
+			if (TriggerActor == None)
+				TriggerActor = A;
+			else
+			{
+				TriggerActor2 = A;
+				return;
+			}
+		}
+}
+
+function Actor SpecialHandling(Pawn Other)
+{
+	local Pawn P;
+
+	if ( bTriggerOnceOnly && !bCollideActors )
+		return None;
+
+	if ( (TriggerType == TT_PlayerProximity) && !Other.bIsPlayer )
+		return None;
+
+	if ( !bInitiallyActive )
+	{
+		if ( TriggerActor == None )
+			FindTriggerActor();
+		if ( TriggerActor == None )
+			return None;
+		if ( (TriggerActor2 != None) 
+			&& (VSize(TriggerActor2.Location - Other.Location) < VSize(TriggerActor.Location - Other.Location)) )
+			return TriggerActor2;
+		else
+			return TriggerActor;
+	}
+
+	// is this a shootable trigger?
+	if ( TriggerType == TT_Shoot )
+	{
+		if ( !Other.bCanDoSpecial || (Other.Weapon == None) )
+			return None;
+
+		Other.Target = self;
+		Other.bShootSpecial = true;
+		Other.FireWeapon();
+		Other.bFire = 0;
+		Other.bAltFire = 0;
+		return Other;
+	}
+
+	// can other trigger it right away?
+	if ( IsRelevant(Other) )
+	{
+		ForEach TouchingActors( class'Pawn', P)
+			if ( P == Other )
+				Touch(Other);
+		return self;
+	}
+
+	return self;
+}
+
+// when trigger gets turned on, check its touch list
+
+function CheckTouchList()
+{
+	local Actor A;
+	
+	ForEach TouchingActors( class'Actor', A)
+		Touch(A);
+}
+
+//=============================================================================
+// Trigger states.
+
+// Trigger is always active.
+state() NormalTrigger
+{
+}
+
+// Other trigger toggles this trigger's activity.
+state() OtherTriggerToggles
+{
+	function Trigger( actor Other, pawn EventInstigator )
+	{
+		bInitiallyActive = !bInitiallyActive;
+		if ( bInitiallyActive )
+			CheckTouchList();
+
+		// ctv
+		if( bInitiallyActive )
+			TriggerMessage( TriggeredOnMessage );
+		else
+			TriggerMessage( TriggeredOffMessage );
+	}
+}
+
+// Other trigger turns this on.
+state() OtherTriggerTurnsOn
+{
+	function Trigger( actor Other, pawn EventInstigator )
+	{
+		local bool bWasActive;
+
+		bWasActive = bInitiallyActive;
+		bInitiallyActive = true;
+		if ( !bWasActive )
+			CheckTouchList();
+
+		// ctv
+		TriggerMessage( TriggeredOnMessage );
+	}
+}
+
+// Other trigger turns this off.
+state() OtherTriggerTurnsOff
+{
+	function Trigger( actor Other, pawn EventInstigator )
+	{
+		bInitiallyActive = false;
+
+		// ctv
+		TriggerMessage( TriggeredOffMessage );
+	}
+}
+
+//=============================================================================
+// Trigger logic.
+
+//
+// See whether the other actor is relevant to this trigger.
+//
+function bool IsRelevant( actor Other )
+{
+	// ctv - remove this so IsRelevant can still work for messages - Michel - I handle this call with IsRelevant
+	// if( !bInitiallyActive )
+	//	return false;
+
+	switch( TriggerType )
+	{
+		case TT_PlayerProximity:
+			return Pawn(Other)!=None && Pawn(Other).bIsPlayer;
+		case TT_PawnProximity:
+			return Pawn(Other)!=None && ( Pawn(Other).Intelligence > BRAINS_None );
+		case TT_ClassProximity:
+			return ClassIsChildOf(Other.Class, ClassProximityType);
+		case TT_AnyProximity:
+			return true;
+		case TT_Damage:
+			return true;
+		case TT_Shoot:
+			return ( (Projectile(Other) != None) && (Projectile(Other).Damage >= DamageThreshold) );
+	}
+}
+//
+// Called when something touches the trigger.
+//
+function Touch( actor Other )
+{
+	local actor A;
+	if( IsRelevant( Other ) )
+	{
+		if( bInitiallyActive )
+		{
+			if ( ReTriggerDelay > 0 )
+			{
+				if ( Level.TimeSeconds - TriggerTime < ReTriggerDelay )
+					return;
+				TriggerTime = Level.TimeSeconds;
+			}
+			// Broadcast the Trigger message to all matching actors.
+			if( Event != '' )
+			{
+				foreach AllActors( class 'Actor', A, Event )
+					A.Trigger( Other, Pawn(Other.Instigator) );
+				foreach GhostActors( class 'Actor', A, Event )
+					A.Trigger( Other, Pawn(Other.Instigator) );
+			}
+
+			TriggerMessage( Message );
+
+			if ( Other.IsA('Pawn') && (Pawn(Other).SpecialGoal == self) )
+				Pawn(Other).SpecialGoal = None;
+					
+	//		if( Message != "" )// ctv
+				// Send a string message to the toucher.
+	//			Other.Instigator.ClientMessage( Message ); // ctv
+
+			if( bTriggerOnceOnly )
+				// Ignore future touches.
+				SetCollision(False);
+			else if ( RepeatTriggerTime > 0 )
+				SetTimer(RepeatTriggerTime, false);
+		}
+		else
+			TriggerMessage( InactiveMessage );
+	}
+}
+
+function Timer()
+{
+	local bool bKeepTiming;
+	local Actor A;
+	local int i;
+
+	bKeepTiming = false;
+
+	ForEach TouchingActors( class'Actor', A)
+		if ( IsRelevant(A) && bInitiallyActive ) // ctv
+		{
+			bKeepTiming = true;
+			Touch(A);
+		}
+
+	if ( bKeepTiming )
+		SetTimer(RepeatTriggerTime, false);
+}
+
+function TakeDamage( int Damage, Actor instigatedBy, Vector hitlocation, 
+						Vector momentum, name damageType)
+{
+	local actor A;
+
+	// ctv - added TT_Damage so that trigger can be activated by damage and nothing else
+	if(
+	( bInitiallyActive && ( TriggerType == TT_Shoot ) && (Damage >= DamageThreshold) && (instigatedBy != None) )
+		|| TriggerType == TT_Damage )
+
+	{
+		if ( ReTriggerDelay > 0 )
+		{
+			if ( Level.TimeSeconds - TriggerTime < ReTriggerDelay )
+				return;
+			TriggerTime = Level.TimeSeconds;
+		}
+		// Broadcast the Trigger message to all matching actors.
+		if( Event != '' && InstigatedBy.IsA('Pawn') )
+		{
+			foreach AllActors( class 'Actor', A, Event )
+				A.Trigger( Pawn(instigatedBy), Pawn(instigatedBy) );
+			foreach GhostActors( class 'Actor', A, Event )
+				A.Trigger( Pawn(instigatedBy), Pawn(instigatedBy) );
+		}
+
+//		if( Message != "" )
+			// Send a string message to the toucher.
+//			instigatedBy.Instigator.ClientMessage( Message );
+
+		if( bTriggerOnceOnly )
+			// Ignore future touches.
+			SetCollision(False);
+	}
+}
+
+//
+// When something untouches the trigger.
+//
+function UnTouch( actor Other )
+{
+	local actor A;
+	if( IsRelevant( Other ) && bInitiallyActive ) // ctv
+	{
+		// Untrigger all matching actors.
+		if( Event != '' )
+			foreach AllActors( class 'Actor', A, Event )
+				A.UnTrigger( Other, Pawn( Other.Instigator ) );
+	}
+}
+
+defaultproperties
+{
+      TriggerType=TT_PlayerProximity
+      Message=""
+      bTriggerOnceOnly=False
+      bInitiallyActive=True
+      ClassProximityType=None
+      RepeatTriggerTime=0.000000
+      ReTriggerDelay=0.000000
+      TriggerTime=0.000000
+      DamageThreshold=0.000000
+      TriggerActor=None
+      TriggerActor2=None
+      InitialState="NormalTrigger"
+      Texture=Texture'Engine.S_Trigger'
+}

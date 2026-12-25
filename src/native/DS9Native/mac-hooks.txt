@@ -1,0 +1,21 @@
+# The engine functions DS9 replaces that macOS can only reach by patching the executable (tools/macos/mac_hook_patch.py):
+# the Windows build's DS9InlineHook sites, by their Itanium names, and appInit (DS9Boot loads DS9Layout.dylib there: after
+# the executable's own static setup, before any package).
+_Z7appInitPKwS0_P7FMallocP13FOutputDeviceP18FOutputDeviceErrorP16FFeedbackContextP12FFileManagerPFP12FConfigCachevEi
+_ZN6AActor12ProcessEventEP9UFunctionPvS2_
+_ZN7UObject14CollectGarbageEj
+_ZN14FDynamicSprite5SetupEP10FSceneNode
+_ZN7URender15DrawActorSpriteEP10FSceneNodeP14FDynamicSprite
+_ZN7URender9DrawWorldEP10FSceneNode
+_ZN5APawn12calcVelocityE7FVectorfffiii
+_ZN5APawn6stepUpE7FVectorS0_S0_R12FCheckResult
+_ZN5APawn8walkMoveE7FVectorR12FCheckResultP6AActorfi
+_ZN5APawn14pointReachableE7FVectori
+_ZN6AActor14processHitWallE7FVectorPS_
+_ZN5APawn15physicsRotationEf7FVector
+_ZN5APawn13startSwimmingE7FVectorffi
+_ZN6AActor8PostLoadEv
+_ZN6AActor10setPhysicsEhPS_
+_ZN6UModel13FastLineCheckE7FVectorS0_
+_ZN5APawn13LineOfSightToEP6AActori
+_ZN6AActor12TestCanSeeMeEP11APlayerPawn

@@ -1,0 +1,21 @@
+/*********************************************************************************
+*  Copyright 1999 The Collective, Inc.
+*
+*  Class         DS9_GRiGibbedPartHead
+*
+*  Author        Paul Im
+*
+*  Portability   Platform dependent (unreal)
+*
+*  Description
+*********************************************************************************/
+class DS9_GRiGibbedPartHead expands DS9_GriGibbedPart;
+
+#exec MESH C3DIMPORT	MESH=DS9_GRiGibbedPartHead		C3DFILE=MODELS\Gri_Head.c3d
+
+function PostBeginPlay()
+{    
+	Multiskins[0] = Texture'GRI_PART1';
+	Multiskins[1] = Texture'GRI_PART2';
+}
+
