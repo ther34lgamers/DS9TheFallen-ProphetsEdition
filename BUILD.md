@@ -21,10 +21,10 @@ sudo apt install clang llvm lld g++ binutils file python3 python3-numpy python3-
 
 ```
 git clone <this repository> DS9TheFallen && cd DS9TheFallen
-scripts/build-release.sh v0.1.20 --code 40 --game-dir "<your DS9 folder>" --accept-microsoft-license --accept-android-sdk-license
+scripts/build-release.sh v0.1.21 --code 40 --game-dir "<your DS9 folder>" --accept-microsoft-license --accept-android-sdk-license
 ```
 
-* `<tag>` (here `v0.1.20`) names the packages and must look like `vX.Y.Z`; `--any-tag` takes any name (for test builds, say `ci-1`).
+* `<tag>` (here `v0.1.21`) names the packages and must look like `vX.Y.Z`; `--any-tag` takes any name (for test builds, say `ci-1`).
 * `--code <N>`: the Android version code. It has to grow with every published app, or Android refuses the update. Only the app needs it.
 * `--desktop`, `--android`, `--macos`: build only those parts. Without any of them you get the desktop packages and the app.
 * `--accept-microsoft-license`: accepts Microsoft's terms for the C runtime and Windows SDK that `xwin` downloads. Without it there are no Windows packages.
@@ -49,7 +49,7 @@ The packages hold no folder of your machine: the build scripts map the repositor
 It's built on a Mac, driven from the Linux PC over SSH: `scripts/macos/remote.sh` copies what the build needs to the Mac (`MAC_DIR`, default `~/UEM`) and brings the image back. Set `MAC_HOST` to the Mac's ssh name (default `MacBookPro`) and add `--macos`:
 
 ```
-MAC_HOST=<your Mac> scripts/build-release.sh v0.1.20 --desktop --macos --accept-microsoft-license
+MAC_HOST=<your Mac> scripts/build-release.sh v0.1.21 --desktop --macos --accept-microsoft-license
 ```
 
 On the Mac the build makes the whole app from OldUnreal's macOS disk image (`scripts/fetch-deps.sh --macos`, SHA-256 checked) and signs it ad hoc. Then it turns it into a small setup app that carries our files and byte deltas of the files we change (our bytes only), and no file of OldUnreal's. Before the image is made, the build runs that setup from OldUnreal's image, fresh and as an update, and checks that it rebuilds the app file for file. `scripts/check-no-oldunreal.sh` checks the image once more. `scripts/package-macos.sh <tag>` is the step on its own and lists anything missing. The app isn't notarized.

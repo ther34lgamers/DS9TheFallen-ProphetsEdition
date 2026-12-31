@@ -1,9 +1,11 @@
-## Changes since v0.1.19
+## Changes in v0.1.21
 
-- **Linux:** the game's window now carries the game's own window class (and Wayland app id), and the `.desktop` files name it, so docks, taskbars and window switchers show the game's name and icon; before, every port's window had the engine binary's class (`ut-bin-amd64`, shared with other ports).
-- **Windows:** `--game-dir=<folder>` on the command line (as the `README.txt` describes) is used at the first start; before, the folder browser still opened.
-- The rest of the game is as in v0.1.19.
-- Checked: the window class on Linux was read with NAB and Unreal Gold, which start through the same launcher; DS9's titles were already right. `--game-dir` on Windows was compiled into every launcher, not run.
+- **RecompLauncher:** the Windows zip, the Linux AppImage and the new `macos-universal.zip` can be set up from RecompLauncher. It asks for your DS9 folder and for the download of OldUnreal's patch, sets the game up without another window, and offers the full-screen and renderer settings.
+- **Cloud saves:** RecompLauncher backs the saved games up and can sync them. Windows, Linux, macOS and Android share the same saves.
+- **Mesh lighting:** with the XOpenGL EX renderer, turning Pixel Lighting off while playing now gives characters the soft shading set in Options > Video. Before, they fell back to the older, harsher shading.
+- **Android:** the app is new for this release, with the same lighting fix.
+- **Building:** every package builds from a fresh clone (`BUILD.md`), and the downloads no longer hold folder names of the build machine.
+- Checked: the setup from start to finish on Linux, on a Mac and on Windows under Wine; saves loaded between Linux and Windows both ways, and from Linux on the Mac. Not tried: RecompLauncher itself (its setup steps were run by hand), saves on Android, and this release's app on a device.
 
 ## Requirements
 
@@ -29,9 +31,9 @@
 
 ### macOS
 
-1. Download the disk image (`-macos.dmg`), open it and drag "DS9 The Fallen" to Applications (or anywhere).
+1. Download the disk image (`-macos.dmg`; the `macos-universal.zip` is for RecompLauncher), open it and drag "DS9 The Fallen" to Applications (or anywhere).
 2. The first time, macOS says it cannot check the app for malicious software (it is not signed by a registered Apple developer): open System Settings > Privacy & Security, scroll to the message about "DS9 The Fallen" and click "Open Anyway".
-3. At the first start the app sets the game's engine up, once, in a window that shows each step: it needs an internet connection.
+3. At the first start the app sets the engine up, once, in a window that shows each step: it needs an internet connection.
 4. Then it asks for your DS9 The Fallen folder (system, maps, textures, sounds, int and mp3: the game installed on a PC, copied over), unless that folder is beside the app, named "DS9 The Fallen". The folder is only read. The first start then converts your install's scripts, maps, textures and sounds for this engine and makes the materials, in the same window (about 4 minutes on an M1, about 1.6 GB); the app brings its own Python and ffmpeg. The materials need macOS 14 or newer; on older systems the game plays without them.
 
 The disk image's `README.txt` has the details; `open -a "DS9 The Fallen" --args --choose-game-dir` asks for the game folder again.
@@ -49,7 +51,7 @@ The disk image's `README.txt` has the details; `open -a "DS9 The Fallen" --args 
 - The Mac app is signed ad hoc, not notarized: macOS asks once (step 2 above).
 - **The first start has not been run on a real Windows PC or on Linux ARM64 / 32-bit x86 hardware:** Windows was run under Wine, the Linux ARM64 and x86 packages are built the same way but were not started. The zenity and kdialog progress dialogs were not looked at (the terminal output was). Reports are welcome.
 - **The download is OldUnreal's:** if their release page moves or changes a file, the first start stops at the checksum and says so; the package then needs an update.
-- **Intel and AMD Chromebooks have not been tried:** the x86-64 build was checked on Android's x86-64 emulator and on a PC (see Changes), not on a real Chromebook. Reports are welcome.
+- **Intel and AMD Chromebooks have not been tried:** the x86-64 build was checked on Android's x86-64 emulator and on a PC in an earlier release, not on a real Chromebook. Reports are welcome.
 - **The character model in the new-game menu is sometimes drawn corrupted,** for example Sisko's, when the menu unloads and loads the model again quickly, as moving the focus between the characters with a keyboard or gamepad does. It happens now and then, on every GPU renderer, the usual one too, and was seen on Android; it is not fixed yet.
 - Pixel lighting was looked at in the menus, cutscenes and a few levels on four Android devices and on Linux, not through the whole game; its Windows renderer was run under Wine only.
 - Android was run on a Lenovo tablet (Adreno 650), a Retroid Pocket Nova (Adreno 740), a Xiaomi tablet (Adreno 830) and an NVIDIA SHIELD TV. The Linux and Windows zips were tested each from a fresh folder, Windows under Wine.

@@ -4,7 +4,7 @@
 
 Star Trek: Deep Space Nine: The Fallen (2000) on OldUnreal's Unreal Tournament 469e engine, for Windows, Linux, macOS and Android. The original's own engine code (its animation system, dialogue engine, cinematics and physics modes) was rebuilt as a native library that runs beside 469e, and the original's scripts are recompiled for 469e on your computer, from your own copy. By the real gamers.
 
-You need your own installed copy of Star Trek: Deep Space Nine: The Fallen. Nothing of the original is in this repository or in any download, and nothing of OldUnreal's either: they don't allow redistributing their patch, so the first start downloads it straight from OldUnreal's GitHub page, checks it against a pinned SHA-256 and sets it up. That needs an internet connection, once.
+You need your own installed copy of Star Trek: Deep Space Nine: The Fallen. Nothing of the original is in this repository or in any download. Nothing of OldUnreal's is in the repository or in the Windows, Linux and macOS downloads either: the first start downloads their patch straight from OldUnreal's GitHub page, checks it against a pinned SHA-256 and sets it up. That needs an internet connection, once. The Android app is the exception: it includes the 469e engine.
 
 ## Downloads
 
