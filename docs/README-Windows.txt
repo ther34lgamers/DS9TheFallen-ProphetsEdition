@@ -15,4 +15,4 @@ Renderer: XOpenGL by default (System\DS9.ini, [Engine.Engine] GameRenderDevice).
 
 Materials (relief and reflections; Options > Video): the first start makes them too. XOpenGL draws them (System\XOpenGLDrv.dll is patched for that); the other renderers don't.
 
-Licences: Licenses\. The port's own work is under the Unreal Engine Modernizer Noncommercial Attribution License; the 469e files are OldUnreal's, with their third-party notices included. No rights in the game or in Unreal Tournament are granted.
+Licenses: Licenses\. The port's own work is under the Unreal Engine Modernizer Noncommercial Attribution License; the 469e files are OldUnreal's, with their third-party notices included. No rights in the game or in Unreal Tournament are granted.

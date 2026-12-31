@@ -31,6 +31,8 @@ Launcher options (./DS9TheFallen.sh, or the AppImage):
     <map or URL>            start that map, e.g. M01_SiskoL1A
 The AppImage also has --choose-game-dir (ask for the folder again) and --where (show the folders in use).
 
+For launchers and scripts: --prepare --game-dir=<folder> --fetch-oldunreal only sets the game up, without a window or a question (--fetch-oldunreal: you agree to the download from OldUnreal). With RECOMPLAUNCHER_DATA=<folder> set, everything goes into that folder instead of ~/.local/share/DS9TheFallen; RecompLauncher uses both.
+
 
 SETTINGS, SAVES, LOGS
 ---------------------
@@ -40,7 +42,7 @@ The game draws with 469e's XOpenGL renderer (OpenGL 3.3 or newer). OpenGL and Vu
 Settings: System/DS9.ini and System/DS9User.ini. Saved games: Save. Your own MP3s for the title music option: CustomMusic. Logs: System64/UnrealTournament.log (the engine), System64/DS9Launcher.log (the engine's output, the library's lines included) and System/DS9Data.log (the conversion). With the AppImage these folders are in ~/.local/share/DS9TheFallen/game.
 
 
-LICENCES
+LICENSES
 --------
 
 Licenses/LICENSE-DS9TheFallen-port.txt: this port (noncommercial, attribution). Licenses/OldUnreal-469e-third-party-notices.md: OldUnreal's 469e patch. The game, Star Trek and Unreal Tournament belong to their owners; this is a fan project, not affiliated with or endorsed by them.

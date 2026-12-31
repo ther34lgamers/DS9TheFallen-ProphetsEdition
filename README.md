@@ -1,5 +1,7 @@
 # DS9 The Fallen - Release #4 of the EpicFail Collection
 
+<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 Star Trek: Deep Space Nine: The Fallen (2000) on OldUnreal's Unreal Tournament 469e engine, for Windows, Linux, macOS and Android. The original's own engine code (its animation system, dialogue engine, cinematics and physics modes) was rebuilt as a native library that runs beside 469e, and the original's scripts are recompiled for 469e on your computer, from your own copy. By the real gamers.
 
 You need your own installed copy of Star Trek: Deep Space Nine: The Fallen. Nothing of the original is in this repository or in any download, and nothing of OldUnreal's either: they don't allow redistributing their patch, so the first start downloads it straight from OldUnreal's GitHub page, checks it against a pinned SHA-256 and sets it up. That needs an internet connection, once.
@@ -47,6 +49,10 @@ The first start downloads OldUnreal's 469e patch for macOS (about 94 MB), builds
 
 Android 10 or newer on 64-bit ARM, or an Intel or AMD Chromebook; OpenGL ES 3 for the GPU renderers. The app needs the converted game folder, which `scripts/android-data.sh` makes from your install on a Linux PC (the app's setup screen explains it; by default `/sdcard/DS9TheFallen`). Install the APK, copy the folder to the device, start the app and point it at the folder (**Choose folder...**; it asks for "All files access" so it can read it).
 
+### RecompLauncher
+
+The Windows zip, the Linux AppImage and the Mac's `macos-universal.zip` carry a `recomplauncher.json`: RecompLauncher asks for your DS9 folder and for the download of OldUnreal's patch (from OldUnreal, as always), sets the game up without any other window, and Play goes straight into the game. Everything it makes stays in the game's folder there (`recompdata/game`), and the saved games are backed up and can be synced to your account. An install you made without RecompLauncher isn't touched or taken over; to bring its saves along, copy the `.dsa` files of its `Save` folder with **Open Saves Folder** on the game's page. Windows, Linux, macOS and Android share the same cloud saves. On Android the saves are found when the data folder is the usual `/sdcard/DS9TheFallen`.
+
 ### Updating
 
 Extract a newer zip over the old one, drag the newer app over the old one, or install the newer APK over the app. Settings and saves stay.
@@ -57,6 +63,6 @@ Extract a newer zip over the old one, drag the newer app over the old one, or in
 * `MATERIALS.md`: normal maps and reflections from your own textures, and where they go.
 * `docs/RENDERERS.md`: the renderers the packages carry.
 
-## Licences
+## Licenses
 
 The port's own work is under `LICENSE` (noncommercial, attribution). OldUnreal's patch keeps its own terms; its notices arrive with the download. The renderer and engine sources we build carry their own licenses, which travel with them. No game content belongs in this repository, ever: not the original's files, and not anything made from them.

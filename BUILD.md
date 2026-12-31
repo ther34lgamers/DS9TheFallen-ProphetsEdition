@@ -11,14 +11,16 @@ One command builds everything a release holds, from a fresh clone on a Linux x86
 sudo apt install clang llvm lld g++ binutils file python3 python3-numpy python3-scipy python3-pil python3-capstone ffmpeg squashfs-tools zip unzip rsync curl xz-utils bzip2 git
 ```
 
+* For the Windows packages also `sudo apt install mingw-w64 nasm make pkg-config` (their ffmpeg is built from source), and for the macOS image `p7zip-full`.
+
 * For the Android app, a JDK 21 and the Android SDK and NDK. The build installs them into `third_party/` when you accept Google's license (below).
-* Your own copy of Star Trek: Deep Space Nine: The Fallen (2000). The build reads only `DS9.exe`, for the launcher icon. No file of the original ends up in a package. `--game-dir <folder>` points at it (`DS9_GAME_DIR`; none: without it the launcher icon is left out).
+* Your own copy of Star Trek: Deep Space Nine: The Fallen (2000). The build reads only `DS9.exe`, for the launcher icon. No file of the original ends up in a package. `--game-dir <folder>` points at it (`DS9_GAME_DIR`; the Android app needs it; without it the Linux packages get a plain icon).
 * For the macOS image, a Mac (Apple silicon or Intel) with Xcode's command line tools and python3, reachable over passwordless `ssh` (below).
 
 ## Build
 
 ```
-git clone <this repository> && cd DS9-TheFallen-RE-Release
+git clone <this repository> DS9TheFallen && cd DS9TheFallen
 scripts/build-release.sh v0.1.20 --code 40 --game-dir "<your DS9 folder>" --accept-microsoft-license --accept-android-sdk-license
 ```
 
@@ -34,9 +36,13 @@ The packages land in:
 
 * `build/release/DS9TheFallen-<tag>-linux-amd64.zip` and `.AppImage`, `build/release/DS9TheFallen-<tag>-windows-x86.zip`
 * `build/release/DS9TheFallen-<tag>-android-arm64-x86_64.apk`
-* `build/macos/ds9/release/<tag>/DS9TheFallen-<tag>-macos.dmg` (with `--macos`)
+* `build/macos/ds9/release/<tag>/DS9TheFallen-<tag>-macos.dmg`, and `DS9TheFallen-<tag>-macos-universal.zip` for RecompLauncher (with `--macos`)
 
 with their SHA-256 sums printed at the end. The first run takes a while (every platform's native code); later runs reuse `build/` and `third_party/`.
+
+The packages hold no folder of your machine: the build scripts map the repository and your home folder out of what they compile (`scripts/lib-paths.sh`). Libraries built before that are reused from `build/`, so delete `build/ds9/ffmpeg`, `build/nabgpudrv`, `build/axopengl` and, on the Mac, `build/macos/khg/ffmpeg` once.
+
+`recomplauncher.json` (RecompLauncher's Easy Setup, settings and cloud saves) goes into the Windows zip, the AppImage and the macOS zip by itself. Its paths and flags are those of `packaging/appimage/AppRun`, `src/desktop/linux/DS9TheFallen.sh`, `src/desktop/windows/launcher.c`, `scripts/macos/ou-setup.sh` and `desktop/macos/launch.sh`: change them together, and keep the entries of `saves` in their order, since players' backups are matched by position.
 
 ## The macOS image
 
@@ -60,6 +66,6 @@ Android installs an update only when it's signed with the same key as the app it
 
 Normal maps and reflections are made from your own textures and are never part of a release; `MATERIALS.md` has the details.
 
-## Licences
+## Licenses
 
 Our own work is under `LICENSE` (noncommercial, attribution). OldUnreal's patch keeps its own terms; its notices arrive with the download. The renderer and engine sources we build carry their own licenses, which travel with them. No game content belongs in this repository, ever: not the original's files, and not anything made from them.
