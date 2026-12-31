@@ -174,11 +174,13 @@ DS9_DOC_IMPLEMENTED(843,execFindDocument)
 // The map-load step (see the top): LevelInfo.LevelName, then the dialogue tables, before BeginPlay.
 typedef void (DS9_CC *FSetActorCollisionABI)( ULevel* This DS9_EDX, UBOOL bCollision );
 static FSetActorCollisionABI GSetActorCollision = NULL;
+static void DS9MeshLightInstall();                        // DS9MeshLight.h
 static void DS9_CC DS9SetActorCollision( ULevel* This DS9_EDXP, UBOOL bCollision )
 {
 	GSetActorCollision( This DS9_EDXA, bCollision );
 	ALevelInfo* Info = bCollision && This->Actors.Num() ? This->GetLevelInfo() : NULL;
 	if( !Info || Info->bBegunPlay || GIsEditor ) return;
+	DS9MeshLightInstall();                                // here: before the renderer's first frame
 	if( FString* Name = DS9LevelName( Info ) )
 	{
 		FString Pkg = This->GetOuter() ? This->GetOuter()->GetName() : TEXT("");
