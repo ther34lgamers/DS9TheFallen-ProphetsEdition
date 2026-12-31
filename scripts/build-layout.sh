@@ -14,6 +14,7 @@ set -euo pipefail
 GAME_FOLDER="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 repo="$GAME_FOLDER"; [[ "$(basename "$(dirname "$GAME_FOLDER")")" == games && -f "$GAME_FOLDER/../../tools/uepkg.py" ]] && repo="$(cd "$GAME_FOLDER/../.." && pwd)"
 sdk="$repo/third_party/oldunreal-469e/sdk"; platform="${PLATFORM:-linux-amd64}"
+. "$repo/scripts/lib-paths.sh"
 case "$platform" in
   linux-amd64) sys="$repo/third_party/oldunreal-469e/patch-linux-amd64/System64"; out="${OUT_DIR:-$repo/build/native/ds9}"
     if [[ -n "${SYSROOT:-}" ]]; then      # the release build (scripts/linux-release.sh): against Ubuntu 20.04's glibc, libstdc++/libgcc
@@ -99,7 +100,7 @@ elif [[ "$platform" == windows-x86 ]]; then
   xw="${XWIN_DIR:-$repo/build/tools/xwin-splat}"; lld="$repo/build/tools/lld"; obj="$out/obj"; rm -rf "$obj"; mkdir -p "$obj"
   inc="$repo/build/sdk-win32"; python3 -I "$repo/tools/win32_sdk_headers.py" "$sdk" "$inc" >/dev/null
   pad="$repo/src/native/NabCompat"; [[ -d "$pad" ]] || pad="$GAME_FOLDER/src/native/NabCompat"
-  cl=(clang-cl --target=i686-pc-windows-msvc /c /TP /std:c++14 -fms-compatibility-version=19.30 /O2 /Zc:wchar_t- /Zp4 /arch:SSE2 /GR- /EHsc /MT -w
+  cl=(clang-cl --target=i686-pc-windows-msvc /c /TP /std:c++14 -fms-compatibility-version=19.30 /O2 /Zc:wchar_t- /Zp4 /arch:SSE2 /GR- /EHsc /MT -w "${strip_paths_cl[@]}"
       -ffp-contract=off -fsigned-char /DWIN32 /D_WINDOWS /D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH /DUNICODE /D_UNICODE /DHAVE_PRAGMA_PACK=1 /DRELEASE /D_RELEASE /DNDEBUG /DMOD_BUILD=1
       /DWINDOWS_IGNORE_PACKING_MISMATCH=1 /D__XNAMATHVECTOR_INL__=1 /DThisPackage=DS9Layout /DNO_APP_MALLOC /D_ALLOW_KEYWORD_MACROS
       /imsvc "$xw/crt/include" /imsvc "$xw/sdk/include/ucrt" /imsvc "$xw/sdk/include/um" /imsvc "$xw/sdk/include/shared"
@@ -119,6 +120,7 @@ elif [[ "$platform" == windows-x86 ]]; then
     dinput8.lib dxguid.lib ole32.lib "${alt[@]}"
   rm -f "$out/DS9Layout.lib" "$out/DS9Layout.exp"; echo "built $out/DS9Layout.dll"
 else
+cxx+=("${strip_paths[@]}")
 printf '{ global: *; local: GPackage; };\n' > "$out/DS9Layout.map"       # GPackage must not replace the engine modules' own
 flags=(-std=gnu++11 -fPIC -O2 -fsigned-char -fno-strict-aliasing -Wno-inline-new-delete -w -DMOD_BUILD=1 -DUNICODE=1 -D_UNICODE=1 -D_REENTRANT=1
   -DHAVE_PRAGMA_PACK=1 -DRELEASE -D_RELEASE -DNDEBUG -I"$sdk/Core/Inc" -I"$sdk/Engine/Inc" -I"$sdk/Render/Inc" -I"$out" -I"$repo/src/native/common" -pipe)

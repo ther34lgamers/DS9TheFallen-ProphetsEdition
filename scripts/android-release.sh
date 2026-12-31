@@ -15,8 +15,10 @@ tag="${1:?usage: android-release.sh <tag> <version code>}"; code="${2:-}"; name=
 . "$repo/scripts/android-env.sh"; sdk="$ANDROID_HOME"; jdk="$JAVA_HOME"     # fetch-android-sdk.sh's SDK, else the environment's
 bt="$(ls -d "$sdk"/build-tools/* | sort -V | tail -1)"
 key="${DS9_RELEASE_KEYSTORE:-$HOME/.config/ds9-fallen-android/release.jks}"
-[[ "${APK_DEBUG:-0}" == 1 ]] || [[ -f "$key" ]] || "$repo/scripts/android-newkey.sh" "$key" ds9fallen     # a clean machine has none: make one (it says what that means)
+[[ "${APK_DEBUG:-0}" == 1 ]] || [[ -f "$key" ]] || "$repo/scripts/android-newkey.sh" "$key" ds9fallen "CN=DS9 The Fallen for Android, O=local build"     # a clean machine has none: make one (it says what that means)
 jnir="$GAME_FOLDER/android/app/src/main/jniLibs"; jni="$jnir/arm64-v8a"; manifest="$GAME_FOLDER/android/app/src/main/assets/ds9-payload.txt"
+# the launcher icon is the game's own, made from the install's DS9.exe by tools/android_payload.py: no app without it
+[[ -f "$GAME_FOLDER/android/app/src/ds9-res/mipmap-xxxhdpi/ic_launcher_foreground.png" ]] || { echo "no launcher icon: it is made from your install's DS9.exe (--game-dir or DS9_GAME_DIR, then tools/android_payload.py)" >&2; exit 1; }
 [[ -f "$manifest" ]] || { echo "no staged payload: scripts/android-libs.sh, then tools/android_payload.py" >&2; exit 1; }
 for need in libld_so.so libc_so_6.so libm_so_6.so libnabexe.so libnabgpu.so libaxopengl.so; do [[ -f "$jni/$need" ]] || { echo "missing $need (android-libs.sh)" >&2; exit 1; }; done
 # every library the payload manifest names must be staged: android-libs.sh empties the folder, so running it after android_payload.py
@@ -36,9 +38,11 @@ fi
 
 variant=Release; sfx=""; [[ "${APK_DEBUG:-0}" == 1 ]] && { variant=Debug; sfx="-debug"; }      # APK_DEBUG=1: a debug build (debug-signed by Gradle, debuggable)
 cd "$GAME_FOLDER/android"
-JAVA_HOME="$jdk" ANDROID_HOME="$sdk" GRADLE_USER_HOME="${GRADLE_USER_HOME:-$repo/build/gradle-home}" ./gradlew --no-daemon -q \
+# (the key by its path: Java takes the home folder from the account, not from HOME)
+DS9_RELEASE_KEYSTORE="$key" JAVA_HOME="$jdk" ANDROID_HOME="$sdk" GRADLE_USER_HOME="${GRADLE_USER_HOME:-$repo/build/gradle-home}" ./gradlew --no-daemon -q \
   -Pds9VersionName="$name" -Pds9VersionCode="$code" :app:assemble${variant}
 apk="$GAME_FOLDER/android/app/build/outputs/apk/${variant,,}/app-${variant,,}.apk"
+[[ -f "$apk" ]] || { echo "Gradle made no signed app ($apk): is the key ($key) with its release.pass there?" >&2; exit 1; }
 # Gradle can keep stale native libraries under reused names: every packaged library must be the staged one
 bad=0; n=0
 for f in "$jnir"/*/lib*.so; do
@@ -55,5 +59,6 @@ grep -q "versionName='$name'" <<< "$badging" || { echo "$apk does not have versi
 grep -q "versionCode='$code'" <<< "$badging" || { echo "$apk does not have version code $code" >&2; exit 1; }
 [[ "${APK_DEBUG:-0}" == 1 ]] || { grep -q "application-debuggable" <<< "$badging" && { echo "$apk is debuggable" >&2; exit 1; }; }
 abis=arm64; [[ -d "$jnir/x86_64" ]] && abis=arm64-x86_64
-out="$repo/build/release/DS9TheFallen-$tag-android-$abis$sfx.apk"; mkdir -p "$(dirname "$out")"; cp -f "$apk" "$out"
+out="$repo/build/release/DS9TheFallen-$tag-android-$abis$sfx.apk"; mkdir -p "$(dirname "$out")"; rm -f "${out:?}"
+cp -f "$apk" "$out"
 echo "$(du -h "$out" | cut -f1)  $out  (version $name, code $code, release-signed, $n libraries checked)"

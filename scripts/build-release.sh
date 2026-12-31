@@ -19,6 +19,13 @@ host_check "$APT" clang g++ python3 zip unzip rsync curl xz ar file mksquashfs g
 [[ $want_android == 0 ]] || { py_check "$APT" capstone; }
 [[ -f "${DS9_GAME_DIR:-/nonexistent}/system/DS9.exe" ]] || echo "note: no DS9 install found (--game-dir): the launcher icon is left out" >&2
 
+if [[ $want_desktop == 1 && -n "$ms" ]]; then      # the Windows zip's ffmpeg (scripts/build-ffmpeg-windows.sh)
+  host_check "mingw-w64 nasm make pkg-config" x86_64-w64-mingw32-gcc nasm make pkg-config; fi
+[[ $want_macos == 0 ]] || host_check "p7zip-full" 7z      # (the disk images)
+
+if [[ $want_android == 1 && ! -f "${DS9_GAME_DIR:-/nonexistent}/system/DS9.exe" && ! -f "$GAME_FOLDER/android/app/src/ds9-res/mipmap-xxxhdpi/ic_launcher_foreground.png" ]]; then
+  echo "the Android app needs the game's icon from your DS9 install: --game-dir <folder> (the one with system/DS9.exe); or build only --desktop" >&2; exit 2; fi
+
 if [[ $do_fetch == 1 ]]; then
   step "fetching 469e, sysroots and tools"
   scripts/fetch-deps.sh --skip-227k --skip-arm64 $ms --ds9-android $( [[ $want_macos == 1 ]] && echo --macos )
