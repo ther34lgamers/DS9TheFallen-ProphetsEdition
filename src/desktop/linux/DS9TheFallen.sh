@@ -4,6 +4,8 @@
 #   ./DS9TheFallen.sh [map or URL] [engine options]       no map = the game's own start (the title)
 #   ./DS9TheFallen.sh --game-dir=DIR                      your DS9 The Fallen install (remembered); else asked for on the first start
 #   ./DS9TheFallen.sh --remake-data                       make the game's part again (after changing the install, or to repair it)
+#   ./DS9TheFallen.sh --prepare                           only make the game's part, without a window or a question, and stop (the setup
+#                                                         step of RecompLauncher, through AppRun: "progress <0-1> <text>" lines)
 #
 # The release holds no game content. On the first start (and after an update to another version) this script makes the game's
 # part in this folder from your own install, with the Kit that comes with it (Kit/scripts/linux-package.sh --data --build:
@@ -15,9 +17,11 @@ set -uo pipefail
 root="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 NL=$'\n'; log="$root/System64/DS9Launcher.log"; title="DS9 The Fallen"
 
-interactive() { [[ -t 0 && -t 2 ]]; }
+prepare=0                                                # --prepare
+interactive() { [[ $prepare == 0 && -t 0 && -t 2 ]]; }
 say() {   # a message the player sees whether the game was started from a terminal or by double-clicking
   echo "$1" >&2
+  [[ $prepare == 1 ]] && return 0
   interactive && return 0
   if command -v zenity >/dev/null 2>&1; then zenity --error --title="$title" --no-wrap --text="$1" 2>/dev/null
   elif command -v kdialog >/dev/null 2>&1; then kdialog --title "$title" --error "$1" 2>/dev/null
@@ -26,6 +30,7 @@ say() {   # a message the player sees whether the game was started from a termin
   fi
 }
 ask_yes() {
+  [[ $prepare == 1 ]] && return 1
   if interactive; then local a; read -r -p "$1 [Y/n] " a; [[ -z "$a" || "$a" == [yY]* ]]; return; fi
   if command -v zenity >/dev/null 2>&1; then zenity --question --title="$title" --no-wrap --text="$1" 2>/dev/null
   elif command -v kdialog >/dev/null 2>&1; then kdialog --title "$title" --yesno "$1" 2>/dev/null
@@ -46,6 +51,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --game-dir=*) given="${1#*=}" ;; --game-dir) given="${2:-}"; shift ;;
     --remake-data) remake=1 ;;
+    --prepare) prepare=1 ;;
     *) args+=("$1") ;;
   esac; shift
 done
@@ -82,6 +88,7 @@ need=0; [[ $remake == 1 || -z "$made" || "$made" != "$version" ]] && need=1
 [[ -n "$game" && -n "$made_from" && "$game" != "$made_from" ]] && need=1      # another install than the one it was made from
 if [[ $need == 1 ]]; then
   [[ -f "$root/Kit/scripts/linux-package.sh" ]] || { say "The game's part is missing or from another version, and this folder has no Kit to make it."; exit 1; }
+  if [[ $prepare == 1 && -z "$game" ]]; then echo "wrong-input game That folder is not an installed $title (it needs system, maps, textures, sounds and int)."; exit 1; fi
   while [[ -z "$game" ]]; do
     interactive || command -v zenity >/dev/null 2>&1 || command -v kdialog >/dev/null 2>&1 || {
       say "Start this once from a terminal (or with --game-dir=<your DS9 The Fallen folder>): it needs your install to make the game's part."; exit 1; }
@@ -106,7 +113,23 @@ Arch:          sudo pacman -S python python-numpy python-scipy python-pillow ffm
   mlog="$root/System/DS9Data.log"
   : > "$mlog"; echo "Making the game's part from $game (about 5 minutes on a fast PC; the log is $mlog) ..." >&2
   run_make() { DS9_GAME_DIR="$game" DS9_VERSION="$version" "$root/Kit/scripts/linux-package.sh" --data --build "$root" > "$mlog" 2>&1; }
-  if interactive; then
+  if [[ $prepare == 1 ]]; then
+    # a run that was canceled leaves the Kit's work folders and must never look finished: those go first, and so does the stamp
+    rm -rf "$root/Kit/build/ucc469e-ds9" "$root/Kit/build/ds9"; rm -f "$root/System/DS9Data.txt"
+    # each "== " line of the log is a step; the numbers are where it starts, as measured for the Mac app (desktop/macos/launch.sh)
+    run_make & pid=$!; at=(25 44 63 67 68 79 93); n=0; shown=0
+    while :; do
+      alive=1; kill -0 $pid 2>/dev/null || alive=0
+      mapfile -t steps < <(grep '^== ' "$mlog" 2>/dev/null)
+      while [[ $shown -lt ${#steps[@]} ]]; do
+        n=$shown; [[ $n -lt ${#at[@]} ]] || n=$((${#at[@]} - 1))
+        echo "progress 0.${at[$n]} ${steps[$shown]#== }"; shown=$((shown + 1))
+      done
+      [[ $alive == 1 ]] || break
+      sleep 1
+    done
+    wait $pid; rc=$?
+  elif interactive; then
     run_make & pid=$!; tail -F --pid=$pid -n +1 "$mlog" 2>/dev/null | grep --line-buffered '^== ' | sed -u 's/^== /  /' >&2 & wait $pid; rc=$?
   elif command -v zenity >/dev/null 2>&1; then
     # the progress window shows the current step; closing it does not stop the work
@@ -122,6 +145,8 @@ Arch:          sudo pacman -S python python-numpy python-scipy python-pillow ffm
     say "Making the game's part did not finish (exit code $rc).${NL}The log is $mlog:${NL}${NL}$(grep -v '^== ' "$mlog" 2>/dev/null | tail -6)"; exit 1
   fi
 fi
+
+if [[ $prepare == 1 ]]; then echo "progress 1 Ready to play"; exit 0; fi
 
 # ------------------------------------------------------------------ run
 # the game's icon: on the window (the library loads the BMP), and on the zip's .desktop file, which can only name it by its full path

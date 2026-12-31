@@ -3,7 +3,7 @@
 which builds on 469e's Linux UCC; this one runs 469e's Windows UCC.exe with the layout library, so it needs no other PC).
 
   ds9_windows_data.py --game <the DS9 The Fallen install> --root <the package folder: System\\ holds 469e and our files> [--kit <Kit>]
-                      [--force] [--keep-work] [--work <folder>]
+                      [--ffmpeg <folder>] [--force] [--keep-work] [--work <folder>]
 
 Run by "DS9 The Fallen.exe" with the Kit's own Python (Kit\\python); the Kit has the tools (Kit\\tools), the script sources
 (Kit\\src\\scripts), 469e's own packages (Kit\\469e: put there by tools\\ou_patch.py), ffmpeg (Kit\\ffmpeg) and, in the 64-bit Kit, NumPy, SciPy
@@ -107,6 +107,7 @@ def main():
     global LOG
     ap = argparse.ArgumentParser()
     ap.add_argument("--game", required=True); ap.add_argument("--root", required=True); ap.add_argument("--kit")
+    ap.add_argument("--ffmpeg", help="the folder with ffmpeg.exe (default <Kit>\\ffmpeg; under RecompLauncher the Kit's copy with the tools is in the data folder)")
     ap.add_argument("--force", action="store_true"); ap.add_argument("--keep-work", action="store_true"); ap.add_argument("--work")
     a = ap.parse_args()
     c = Ctx()
@@ -123,7 +124,7 @@ def main():
         if f"version {version}\n" in open(stamp, encoding="utf-8", errors="replace").read(): return 0         # made by this version
     os.makedirs(c.sys, exist_ok=True)
     LOG = open(os.path.join(c.sys, "DS9Data.log"), "w", encoding="utf-8")
-    env = dict(os.environ, PATH=os.path.join(c.kit, "ffmpeg") + os.pathsep + os.environ.get("PATH", ""), PYTHONIOENCODING="utf-8")
+    env = dict(os.environ, PATH=(a.ffmpeg or os.path.join(c.kit, "ffmpeg")) + os.pathsep + os.environ.get("PATH", ""), PYTHONIOENCODING="utf-8")
     os.environ.update(PATH=env["PATH"])
     c.env = env
     work = a.work or tempfile.mkdtemp(prefix="ds9-")

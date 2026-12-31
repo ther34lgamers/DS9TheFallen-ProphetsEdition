@@ -22,11 +22,12 @@ dir="$stage/DS9TheFallen"; pay="$dir/payload"
 command -v clang-cl >/dev/null || export PATH="$repo/build/tools/clang-cl-bin:$PATH"
 xw="${XWIN_DIR:-$repo/build/tools/xwin-splat}"; gen="$stage/launcher-gen"; mkdir -p "$gen"
 python3 -I "$repo/packaging/setup/gen-manifest-h.py" "$repo/packaging/setup/oldunreal.manifest" "$gen/ou-manifest.h"
+. "$repo/scripts/lib-paths.sh"
 inc=(/imsvc "$xw/crt/include" /imsvc "$xw/sdk/include/ucrt" /imsvc "$xw/sdk/include/um" /imsvc "$xw/sdk/include/shared")
 commit="$(git -C "$repo" rev-parse --short HEAD 2>/dev/null || echo unknown)"
 for o in launcher ousetup; do
   s="$GAME_FOLDER/src/desktop/windows/launcher.c"; [[ $o == ousetup ]] && s="$repo/packaging/setup/ousetup.c"
-  clang-cl --target=i686-pc-windows-msvc /c /TC /O1 /MT /W3 /DWIN32 "/DPORT_ID=L\"$tag $commit\"" /I"$repo/packaging/setup" /I"$gen" "${inc[@]}" "/Fo$gen/$o.obj" "$s" 2>&1 | grep -E "error" || true
+  clang-cl --target=i686-pc-windows-msvc /c /TC /O1 /MT /W3 "${strip_paths_cl[@]}" /DWIN32 "/DPORT_ID=L\"$tag $commit\"" /I"$repo/packaging/setup" /I"$gen" "${inc[@]}" "/Fo$gen/$o.obj" "$s" 2>&1 | grep -E "error" || true
 done
 "$repo/build/tools/lld/lld-link" /nologo /machine:x86 /subsystem:windows "/out:$dir/DS9 The Fallen.exe" /libpath:"$xw/crt/lib/x86" /libpath:"$xw/sdk/lib/ucrt/x86" \
   /libpath:"$xw/sdk/lib/um/x86" "$gen/launcher.obj" "$gen/ousetup.obj" user32.lib kernel32.lib gdi32.lib shell32.lib ole32.lib comctl32.lib winhttp.lib bcrypt.lib
@@ -49,6 +50,7 @@ printf 'python314.zip\r\n.\r\nLib\\site-packages\r\n' > "$(ls "$dir/Kit/python"/
 [[ -f "$repo/build/ds9/ffmpeg/windows-x64/ffmpeg.exe" ]] || "$GAME_FOLDER/scripts/build-ffmpeg-windows.sh" x64 | tail -1
 cp -a "$repo/build/ds9/ffmpeg/windows-x64" "$dir/Kit/ffmpeg"
 cp "$pay/README-Windows.txt" "$dir/README.txt"
+cp "$repo/recomplauncher.json" "$dir/recomplauncher.json"      # RecompLauncher's Easy Setup, settings and cloud saves
 # checks
 cmp -s "$pay/System/DS9Layout.dll" "$repo/build/native/ds9-win32/DS9Layout.dll" || { echo "DS9Layout.dll differs from the build" >&2; exit 1; }
 cmp -s "$pay/System/XOpenGLDrv.dll" "$repo/build/native/windows-x86-lightsets/XOpenGLDrv.dll" || { echo "XOpenGLDrv.dll is not the patched build" >&2; exit 1; }

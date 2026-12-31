@@ -1,0 +1,86 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "DS9 The Fallen",
+  "repo": "ther34lgamers/DS9TheFallen-ProphetsEdition",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your installed copy of Star Trek: Deep Space Nine: The Fallen (its folder)",
+      "help": "The whole installed folder, with system, maps, textures, sounds, int, mp3 and help. It's only read.",
+      "role": "game",
+      "formats": [{ "type": "folder" }],
+      "check": { "file": "system/DS9.exe" }
+    }
+  ],
+  "prepare": {
+    "program": ["DS9 The Fallen.exe", "DS9TheFallen-linux-amd64.AppImage", "DS9 The Fallen.app"],
+    "args": ["--prepare", "--game-dir={input:game}"],
+    "label": "The engine from OldUnreal, and your copy converted for it (about 5 to 10 minutes)",
+    "done": ["{data}/game/System/DS9Data.txt"],
+    "options": [
+      {
+        "id": "oldunreal",
+        "label": "Download OldUnreal's Unreal Tournament patch 469e",
+        "note": "The engine the game runs on. Only OldUnreal may distribute it, so it comes straight from their GitHub page (about 72 MB on Linux, 94 MB on a Mac, 101 MB on Windows).",
+        "required": true,
+        "args": ["--fetch-oldunreal"],
+        "license": {
+          "name": "OldUnreal's patch 469 license and notices",
+          "url": "https://github.com/OldUnreal/UnrealTournamentPatches/blob/master/LICENSE.md"
+        }
+      }
+    ]
+  },
+  "start": {
+    "program": ["DS9 The Fallen.exe", "DS9TheFallen-linux-amd64.AppImage", "DS9 The Fallen.app"],
+    "opens": "game"
+  },
+  "saves": ["{data}/game/Save/*.dsa"],
+  "android_saves": ["{storage}/DS9TheFallen/Save/*.dsa"],
+  "android_saves_shared": true,
+  "config": [
+    { "id": "main", "format": "ini", "file": [{ "path": "{data}/game/System/DS9.ini" }] }
+  ],
+  "settings": [
+    {
+      "id": "fullscreen",
+      "label": "Full Screen",
+      "help": "How the game starts. Alt+Enter switches while you play.",
+      "choices": [
+        { "label": "On", "set": { "WinDrv.WindowsClient/StartupFullscreen": "True", "SDLDrv.SDLClient/StartupFullscreen": "True" } },
+        { "label": "Off", "set": { "WinDrv.WindowsClient/StartupFullscreen": "False", "SDLDrv.SDLClient/StartupFullscreen": "False" } }
+      ]
+    },
+    {
+      "id": "renderer",
+      "label": "Renderer",
+      "help": "XOpenGL draws the materials (relief and reflections). XOpenGL EX adds per-pixel lighting of characters and objects. OpenGL leaves out the bar of the MED gauge. Vulkan isn't on Macs: XOpenGL EX is used there instead.",
+      "choices": [
+        { "label": "XOpenGL", "set": { "Engine.Engine/GameRenderDevice": "XOpenGLDrv.XOpenGLRenderDevice", "Engine.Engine/WindowedRenderDevice": "XOpenGLDrv.XOpenGLRenderDevice", "Engine.Engine/RenderDevice": "XOpenGLDrv.XOpenGLRenderDevice" } },
+        { "label": "XOpenGL EX", "set": { "Engine.Engine/GameRenderDevice": "XOpenGLDrvEX.XOpenGLRenderDevice", "Engine.Engine/WindowedRenderDevice": "XOpenGLDrvEX.XOpenGLRenderDevice", "Engine.Engine/RenderDevice": "XOpenGLDrvEX.XOpenGLRenderDevice" } },
+        { "label": "OpenGL", "set": { "Engine.Engine/GameRenderDevice": "OpenGLDrv.OpenGLRenderDevice", "Engine.Engine/WindowedRenderDevice": "OpenGLDrv.OpenGLRenderDevice", "Engine.Engine/RenderDevice": "OpenGLDrv.OpenGLRenderDevice" } },
+        { "label": "Vulkan", "set": { "Engine.Engine/GameRenderDevice": "VulkanDrv.VulkanRenderDevice", "Engine.Engine/WindowedRenderDevice": "VulkanDrv.VulkanRenderDevice", "Engine.Engine/RenderDevice": "VulkanDrv.VulkanRenderDevice" } }
+      ]
+    }
+  ],
+  "folders": {
+    "saves": [{ "path": "{data}/game/Save" }],
+    "music": [{ "path": "{data}/game/CustomMusic" }],
+    "logs": [
+      { "path": "{data}/game/System64", "if": "{data}/game/System64" },
+      { "path": "{data}/game/System" }
+    ]
+  },
+  "actions": [
+    { "id": "saves", "label": "Open Saves Folder", "open": "saves" },
+    { "id": "music", "label": "Open Custom Music Folder", "help": "Your own music for the main menu (Options > Audio, \"Menu music\").", "open": "music" }
+  ],
+  "system": {
+    "windows": { "version": "10", "graphics": { "opengl": "3.3" }, "minimum": { "os": "64-bit Windows 10 or newer" } },
+    "linux": { "glibc": "2.27", "graphics": { "opengl": "3.3" }, "minimum": { "os": "64-bit x86 Linux with SDL2 and OpenAL" } },
+    "macos": { "version": "11", "minimum": { "os": "macOS 11 or newer, Apple silicon or Intel" } },
+    "minimum": { "storage": "About 1 GB" },
+    "notes": "The setup needs an internet connection once. On Linux it also needs curl or wget, tar, bzip2, python3 and ffmpeg with libvorbis; with NumPy, SciPy and Pillow it makes the materials (relief and reflections) too. On Apple silicon the materials need macOS 14 or newer."
+  }
+}

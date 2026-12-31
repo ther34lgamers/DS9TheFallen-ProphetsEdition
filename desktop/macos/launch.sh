@@ -13,7 +13,13 @@
 #
 #   open "DS9 The Fallen.app" --args --choose-game-dir      forget the remembered install and ask again
 #   open "DS9 The Fallen.app" --args --remake-data          make the game's part again
+#   --prepare --game-dir=<folder>                            only make the game's part, without a window or a question, and stop (the setup
+#                                                            step of RecompLauncher: "progress <0-1> <text>" lines)
 # Every other argument goes to the engine (default: the ini's LocalMap, the title).
+#
+# Under RecompLauncher (RECOMPLAUNCHER_DATA) the game's part, settings, saves and logs are in <that folder>/game, as on Linux and
+# Windows. The engine only knows ~/Library/Application Support/DS9 The Fallen, so it gets a HOME in <that folder>/home whose
+# Application Support/DS9 The Fallen is a link to game (relative: the launcher may move the folder).
 #
 # The engine runs with Contents/MacOS/DS9Boot.dylib inserted: it makes the hooks patched into the executable live and loads
 # DS9Layout.dylib, the game's own engine code (docs/MACOS.md). The executable cannot run without it.
@@ -22,11 +28,19 @@ app="$(dirname "$contents")"; engine="$contents/MacOS/UnrealTournament"; res="$c
 appdir="$(dirname "$(dirname "$contents")")"   # the folder the app is in (the setup app, scripts/macos/ou-setup.sh, names its own: --app-dir)
 . "$contents/Resources/progress.sh"             # the first start's window (tools/macos/progress.sh)
 data="$HOME/Library/Application Support/DS9 The Fallen"
+rl="${RECOMPLAUNCHER_DATA:-}"
+if [[ -n "$rl" ]]; then
+  data="$rl/game"
+  mkdir -p "$data" "$rl/home/Library/Application Support" && ln -sfn ../../../game "$rl/home/Library/Application Support/DS9 The Fallen" ||
+    { echo "Cannot write to $rl."; exit 1; }
+  export HOME="$rl/home"
+fi
 ini="$data/System/DS9.ini"; userini="$data/System/DS9User.ini"
 stamp="$data/System/DS9MacData.txt"; remember="$data/System/DS9Install.txt"; log="$data/System/DS9Data.log"
 TITLE="DS9 The Fallen"
 
 say() {
+  [[ -n "$rl" || $prepare == 1 ]] && { echo "${1:-}"; return 1; }
   [[ -n "${UEM_TEST_INSERT:-}" ]] && { echo "dialog: ${1:-}" >&2; return 1; }   # (tests: no dialogs on the screen)
   osascript - "$1" >/dev/null 2>&1 <<'EOF' || echo "$1" >&2
 on run argv
@@ -65,11 +79,14 @@ valid() {
   [[ -n "$sys" && -n "$(ci "$sys" default.ini)" && -n "$(ci "$sys" ds9.u)" ]]
 }
 
-choose=0; remake=0; args=()
+choose=0; remake=0; prepare=0; given=""; args=()
 for a in "$@"; do
   case "$a" in
     --choose-game-dir) choose=1 ;;
     --remake-data) remake=1 ;;
+    --prepare) prepare=1 ;;
+    --fetch-oldunreal) ;;                          # (the setup app's)
+    --game-dir=*) given="${a#--game-dir=}" ;;
     --app-dir=*) appdir="${a#--app-dir=}" ;;
     -psn_*) ;;                                     # (old Finder's process serial number)
     *) args+=("$a") ;;
@@ -80,6 +97,10 @@ mkdir -p "$data/System" || { say "Cannot create $data."; exit 1; }
 # ---- the player's install
 gamedir=""
 [[ $choose == 0 && -f "$remember" ]] && gamedir="$(head -1 "$remember")"
+if [[ -n "$given" ]]; then
+  gamedir="${given%/}"
+  if [[ $prepare == 1 ]] && ! valid "$gamedir"; then echo "wrong-input game That folder is not an installed $TITLE (it needs system, maps, textures, sounds and int)."; exit 1; fi
+fi
 if [[ -n "$gamedir" ]] && ! valid "$gamedir"; then gamedir=""; fi
 if [[ -z "$gamedir" && $choose == 0 ]]; then
   for b in "DS9 The Fallen" DS9TheFallen; do
@@ -94,6 +115,13 @@ made="$(head -1 "$stamp" 2>/dev/null)"; made_version="${made%% *}"; made_from="$
 need=0
 [[ $remake == 1 || ! -f "$data/System/DS9.u" || -z "$made" || "$made_version" != "$version" ]] && need=1
 [[ -n "$gamedir" && -n "$made" && "$made_from" != "$gamedir" ]] && need=1      # another install than the one it was made from
+[[ -n "$rl" && ! -f "$data/System/DS9Data.txt" ]] && need=1
+if [[ $prepare == 1 && $need == 0 ]]; then echo "progress 1 Already built"; exit 0; fi
+if [[ $need == 1 && -n "$rl" && $prepare == 0 ]]; then say "$TITLE is not set up yet, or was updated: run its setup in RecompLauncher."; exit 1; fi
+if [[ $need == 1 && $prepare == 1 ]]; then
+  [[ -n "$gamedir" ]] || { echo "wrong-input game That folder is not an installed $TITLE (it needs system, maps, textures, sounds and int)."; exit 1; }
+  rm -f "$stamp" "$data/System/DS9Data.txt"        # (a canceled run must never look finished)
+fi
 if [[ $need == 1 ]]; then
   if [[ -z "$gamedir" ]]; then
     ask_choose "This app needs your own DS9 The Fallen (it has no game files). Its files are converted for this engine once (a few minutes, about 750 MB).
@@ -129,7 +157,13 @@ $(grep -v '^== ' "$log" 2>/dev/null | tail -6)"; exit 1
   prog 98 "The game's part is ready"
 fi
 [[ -f "$ini" && -f "$userini" ]] || { say "The settings ($ini) are missing: start the app with --remake-data."; exit 1; }
+[[ $prepare == 1 ]] && { echo "progress 1 Ready to play"; exit 0; }
 [[ -n "${UEM_TEST_NO_START:-}" ]] && exit 0      # (tests: only the game's part, then windowed settings before the engine runs)
+
+# a renderer this app does not have (RecompLauncher shows one list for every system): the default instead
+if tr -d '\r' < "$ini" | grep -qiE '^(Game|Windowed)?RenderDevice=(VulkanDrv|SoftDrv)\.'; then
+  sed -E 's/^((Game|Windowed)?RenderDevice)=(VulkanDrv|SoftDrv)\.[A-Za-z]*/\1=XOpenGLDrvEX.XOpenGLRenderDevice/' "$ini" > "$ini.new" && mv "$ini.new" "$ini"
+fi
 
 # ---- start (again after a renderer change: the game quits for it, as on Linux)
 device() { tr -d '\r' < "$ini" 2>/dev/null | sed -n 's/^GameRenderDevice=//p' | head -1; }

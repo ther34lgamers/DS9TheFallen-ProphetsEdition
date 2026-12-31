@@ -5,7 +5,8 @@
 # the Mac over SSH (scripts/macos/remote.sh, MAC_HOST) and the package comes back (docs/MACOS.md).
 #
 #   scripts/package-macos.sh <tag> [--no-build]
-#   -> build/macos/ds9/release/<tag>/DS9TheFallen-<tag>-macos.dmg and its .sha256
+#   -> build/macos/ds9/release/<tag>/DS9TheFallen-<tag>-macos.dmg and its .sha256, and DS9TheFallen-<tag>-macos-universal.zip: the same
+#      app with recomplauncher.json beside it, as RecompLauncher installs a Mac app
 #
 # The disk image holds README.txt, a link to Applications and "DS9 The Fallen.app": 469e's app from OldUnreal's
 # disk image (third_party/oldunreal-469e/dl, scripts/fetch-deps.sh --macos; SHA-256 of the image and of its executable
@@ -204,7 +205,20 @@ EOF
 
 # OldUnreal's files out: the image carries the setup app, which makes this app at the first start (scripts/macos/package.sh)
 mac_ou_wrap "$app" "DS9 The Fallen Engine" "Unreal Tournament patch 469e"
+# RecompLauncher's zip, before mac_dmg adds the link to Applications. Checked as the launcher gets it: unpacked without extended
+# attributes, the app verifies and its setup makes the engine in RECOMPLAUNCHER_DATA and nowhere else
+zip_out="$repo/$out/DS9TheFallen-$tag-macos-universal.zip"; rm -f "$zip_out"
+cp recomplauncher.json "$top/"; (cd "$top" && zip -qryX "$zip_out" "DS9 The Fallen.app" README.txt recomplauncher.json); rm "$top/recomplauncher.json"
+z="$(mktemp -d)"; mkdir "$z/home"; (cd "$z" && unzip -q "$zip_out")
+codesign --verify --deep --strict "$z/DS9 The Fallen.app"
+made="$(env -i HOME="$z/home" PATH=/usr/bin:/bin:/usr/sbin:/sbin RECOMPLAUNCHER_DATA="$z/recompdata" OU_SETUP_ONLY=1 OU_LOCAL_DIR="$repo/$(dirname "$dmg")" \
+  /bin/bash "$z/DS9 The Fallen.app/Contents/Resources/launch.sh" --prepare --fetch-oldunreal | tail -1)"
+[[ "$made" == "$z/recompdata/engine/DS9 The Fallen.app" ]] && codesign --verify --deep --strict "$made" && [[ -z "$(ls -A "$z/home")" ]] ||
+  { echo "the setup from the zip failed: $made" >&2; rm -rf "$z"; exit 1; }
+rm -rf "$z"
 dmg_out="$out/DS9TheFallen-$tag-macos.dmg"
 mac_dmg "$top" "DS9 The Fallen" "$dmg_out"
 rm -rf "$stage"   # (the image has it all)
+(cd "$out" && shasum -a 256 "$(basename "$zip_out")" > "$(basename "$zip_out").sha256")
+echo "built $zip_out ($(du -h "$zip_out" | cut -f1))"
 echo "built $repo/$dmg_out ($(du -h "$dmg_out" | cut -f1))"

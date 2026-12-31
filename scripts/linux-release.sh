@@ -41,10 +41,21 @@ bad="$(cd "$dir" && find . -type f \( -iname '*.dsm' -o -iname '*.uax' -o -iname
 while IFS= read -r -d '' u; do bad+=" ${u#$dir/}"; done < <(find "$dir" -type f -iname '*.u' -print0)
 [[ -z "$bad" ]] || { echo "game content in the release: $bad" >&2; exit 1; }
 echo "   glibc needed: $limit (engine and library)"
-[[ -f "$dir/DS9TheFallen.png" && -f "$dir/DS9TheFallen.bmp" ]] || { echo "no icon: it is made from your install's DS9.exe (DS9_GAME_DIR)" >&2; exit 1; }
+if [[ ! -f "$dir/DS9TheFallen.png" || ! -f "$dir/DS9TheFallen.bmp" ]]; then      # a build without the game: a plain one (the AppImage needs one)
+  echo "note: no DS9.exe (DS9_GAME_DIR): a plain icon instead of the game's" >&2
+  python3 -I - "$dir" <<'PYEOF'
+import sys
+from PIL import Image, ImageDraw
+im = Image.new("RGB", (32, 32), (24, 32, 56)); ImageDraw.Draw(im).ellipse((6, 6, 25, 25), outline=(214, 170, 90), width=3)
+im.save(sys.argv[1] + "/DS9TheFallen.bmp"); im.resize((256, 256), Image.LANCZOS).save(sys.argv[1] + "/DS9TheFallen.png")
+PYEOF
+fi
 "$repo/scripts/check-no-oldunreal.sh" "$dir"
 out="$repo/build/release/DS9TheFallen-$tag-linux-amd64.zip"; mkdir -p "$(dirname "$out")"; rm -f "${out:?}"
 "$repo/scripts/make-linux-package.sh" --game ds9 --arch amd64 --payload "$dir" --top DS9TheFallen --start DS9TheFallen.sh --desktop "DS9 The Fallen.desktop" \
   --id "$tag $(git -C "$repo" rev-parse --short HEAD 2>/dev/null || echo unknown)" --out "$out" --readme "$dir/README-Linux.txt"
 echo "$(du -h "$out" | cut -f1)  $out"
 "$repo/scripts/make-appimage.sh" "$out" | sed 1d
+# RecompLauncher reads the file from the image's top folder: a release without it would lose its players' setup and cloud saves
+unsquashfs -o "$(stat -c %s "$repo/build/tools/appimage-runtime/runtime-x86_64")" -cat "${out%.zip}.AppImage" recomplauncher.json 2>/dev/null | cmp -s - "$repo/recomplauncher.json" ||
+  { echo "the AppImage has no recomplauncher.json, or another one" >&2; exit 1; }
