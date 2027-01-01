@@ -11,8 +11,9 @@ import java.io.*;
 import java.util.*;
 
 /**
- * Runs the game (OldUnreal 469e arm64 + DS9Layout.so) inside the app. Everything executable is an extracted native library (see
- * tools/android_payload.py); GameLayout lays out the directory tree the engine expects, and this starts the engine
+ * Runs the game (OldUnreal 469e arm64 + DS9Layout.so) inside the app. The engine is OldUnreal's download, unpacked in the app's storage at
+ * the first start (EngineSetup); the program that is executed is the glibc loader, an extracted native library like everything else of
+ * ours (tools/android_payload.py). GameLayout lays out the directory tree the engine expects, and this starts the engine
  * through the bundled glibc loader with two preloaded libraries: the /proc/self/exe and input shim (android/shim/nabexe.c,
  * shared with NAB RePumped: the same engine and SDL2) and DS9Layout.so, The Fallen's native layer (layout, natives, C3D animation, ...;
  * docs/GATE3_DESIGN.md), as LD_PRELOAD does on the desktop. GameActivity is the screen; output goes to logcat, tag DS9ENG.
@@ -95,6 +96,9 @@ public class EngineActivity extends Activity {
         log("data folder: " + data);
         if (DataCheck.needsAllFilesAccess(this, data)) {
             LaunchState.problem(this, "The app needs \"All files access\" to read the game data in " + data + ".", ""); toSetup(); return;
+        }
+        if (!EngineSetup.installed(this)) {                                // (an update from an app that carried the engine, or cleared storage)
+            LaunchState.problem(this, "The engine is not set up yet: the app downloads " + EngineSetup.WHAT + " once.", ""); toSetup(); return;
         }
         boolean reset = in.getBooleanExtra("reset_ini", false);
         for (String n : GameLayout.prepare(this, data, reset)) log(n);

@@ -11,5 +11,5 @@ for f in "$GAME_FOLDER"/android/app/src/main/jniLibs/*/lib*.so; do      # arm64-
   [[ "$(unzip -p "$apk" "lib/$abi/$b" 2>/dev/null | md5sum | cut -c1-32)" == "$(md5sum "$f" | cut -c1-32)" ]] || { echo "MISMATCH $abi/$b"; bad=$((bad + 1)); }
 done
 for need in libld_so.so libnabexe.so libc_so_6.so libm_so_6.so libnabgpu.so libaxopengl.so; do [[ -f "$jni/$need" ]] || { echo "MISSING $need (run scripts/android-libs.sh)"; bad=$((bad + 1)); }; done
-unzip -l "$apk" assets/ds9-payload.txt assets/engine/layout-table.txt assets/build.txt > /dev/null || { echo "MISSING payload assets (run tools/android_payload.py)"; bad=$((bad + 1)); }
+unzip -l "$apk" assets/ds9-payload.txt assets/engine/layout-table.txt assets/build.txt assets/oldunreal.txt > /dev/null || { echo "MISSING payload assets (run tools/android_payload.py)"; bad=$((bad + 1)); }
 echo "$n libraries checked, $bad problems"; [[ $bad == 0 ]]

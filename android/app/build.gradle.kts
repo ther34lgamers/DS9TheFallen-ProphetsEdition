@@ -28,7 +28,7 @@ android {
     // the glibc loader, libraries and engine modules ship as lib*.so files, extracted to the (executable) native library folder, never stripped
     packaging { jniLibs { useLegacyPackaging = true; keepDebugSymbols += setOf("**/*.so") } }
     buildTypes {
-        debug { isMinifyEnabled = false }
+        debug { isMinifyEnabled = false; applicationIdSuffix = project.findProperty("ds9DebugSuffix") as String? ?: "" }   // -Pds9DebugSuffix=.test: a debug build that installs beside the player's app, with its own settings
         release { isMinifyEnabled = false; signingConfig = signingConfigs.findByName("release") }
     }
     // src/ds9-res: the launcher icon, made from the player's DS9.exe by tools/android_icon.py (game artwork: never committed)

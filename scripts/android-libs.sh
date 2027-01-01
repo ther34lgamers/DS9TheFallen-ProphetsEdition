@@ -6,7 +6,8 @@
 #                                              and SDL2): /proc/self/exe, touch/keyboard/mouse into SDL, the menu-state file
 #   libnabgpu.so                               NabGpuDrv's GLES 3 executor (scripts/build-gpudrv.sh android)
 #   scripts/android-libs.sh   -> android/app/src/main/jniLibs/arm64-v8a/   (git-ignored; ANDROID_ABI=x86_64 -> jniLibs/x86_64/)
-# Then tools/android_payload.py stages the engine. Needs an arm64 glibc sysroot (SYSROOT; default build/sysroot-arm64,
+# Then tools/android_payload.py stages our modules and the sysroot libraries the engine needs (the engine itself is not in the app: it
+# downloads OldUnreal's patch on the device). Needs an arm64 glibc sysroot (SYSROOT; default build/sysroot-arm64,
 # scripts/fetch-deps.sh --ds9-android), clang and build/tools/lld; ANDROID_NDK for the executor when it is not built yet.
 set -euo pipefail
 GAME_FOLDER="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

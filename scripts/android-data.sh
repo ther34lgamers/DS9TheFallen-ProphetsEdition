@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The data folder of the Android app, made on a PC from the player's own install and this repository's build: the APK carries
-# only the engine and the library, never game content (docs/ANDROID.md).
+# only our own libraries, never game content and nothing of OldUnreal's (the app downloads the engine on the device).
 #
 #   scripts/android-data.sh [out dir]          default build/ds9/android-data  (about 700 MB)
 #   scripts/android-push.sh [out dir]          then copies it to the device (/sdcard/DS9TheFallen)

@@ -4,7 +4,7 @@
 
 Star Trek: Deep Space Nine: The Fallen (2000) on OldUnreal's Unreal Tournament 469e engine, for Windows, Linux, macOS and Android. The original's own engine code (its animation system, dialogue engine, cinematics and physics modes) was rebuilt as a native library that runs beside 469e, and the original's scripts are recompiled for 469e on your computer, from your own copy. By the real gamers.
 
-You need your own installed copy of Star Trek: Deep Space Nine: The Fallen. Nothing of the original is in this repository or in any download. Nothing of OldUnreal's is in the repository or in the Windows, Linux and macOS downloads either: the first start downloads their patch straight from OldUnreal's GitHub page, checks it against a pinned SHA-256 and sets it up. That needs an internet connection, once. The Android app is the exception: it includes the 469e engine.
+You need your own installed copy of Star Trek: Deep Space Nine: The Fallen. Nothing of the original is in this repository or in any download. Nothing of OldUnreal's is in the repository or in any download either, the Android app included: the first start downloads their patch straight from OldUnreal's GitHub page, checks it against a pinned SHA-256 and sets it up. That needs an internet connection, once.
 
 ## Downloads
 
@@ -47,7 +47,7 @@ The first start downloads OldUnreal's 469e patch for macOS (about 94 MB), builds
 
 ### Android
 
-Android 10 or newer on 64-bit ARM, or an Intel or AMD Chromebook; OpenGL ES 3 for the GPU renderers. The app needs the converted game folder, which `scripts/android-data.sh` makes from your install on a Linux PC (the app's setup screen explains it; by default `/sdcard/DS9TheFallen`). Install the APK, copy the folder to the device, start the app and point it at the folder (**Choose folder...**; it asks for "All files access" so it can read it).
+Android 10 or newer on 64-bit ARM, or an Intel or AMD Chromebook; OpenGL ES 3 for the GPU renderers. The app needs the converted game folder, which `scripts/android-data.sh` makes from your install on a Linux PC (the app's setup screen explains it; by default `/sdcard/DS9TheFallen`). Install the APK, copy the folder to the device, start the app and point it at the folder (**Choose folder...**; it asks for "All files access" so it can read it). The first **Play** asks before it downloads OldUnreal's 469e patch for Linux (about 71 MB, once), checks it and unpacks the engine into the app's storage (about 20 MB); the download is deleted afterwards and continues where it stopped if it's interrupted.
 
 ### RecompLauncher
 

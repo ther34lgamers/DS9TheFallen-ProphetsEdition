@@ -7,6 +7,8 @@
 #    (normal maps, scripts/materials.sh) among it, from the player's own install at the first start.
 # --game-dir: your DS9 The Fallen install (default DS9_GAME_DIR, else the Wine prefix copy): only DS9.exe is read here, for the launcher
 #   icon. No game file goes into a release.
+# The app carries none of OldUnreal's files (it downloads the patch on the device); the build reads the patch to make the deltas of the
+# port's changes and to find the libraries the engine needs, and scripts/android-release.sh checks the APK against it.
 # --code: the Android version code (required with --android). Without --accept-microsoft-license there is no Windows zip.
 # The first run downloads about 2 GB (469e, sysroots, the Microsoft C runtime and SDK, the Android SDK and NDK).
 set -euo pipefail
